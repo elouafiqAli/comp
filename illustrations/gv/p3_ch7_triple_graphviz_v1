@@ -1,0 +1,26 @@
+graph triple {
+	fontname=Helvetica fontsize=14 label="\nThe triple (V, Pi, f):  vertices grouped by cell of Pi,  shape encodes f" labelloc=t splines=false
+	node [fixedsize=true fontname=Helvetica fontsize=11 height=0.45 style=filled width=0.45]
+	graph [margin=0.2]
+	subgraph cluster_C1 {
+		color="#444444" fillcolor="#F0E44260" fontsize=11 label="C1  (q_C=4/12, P_C=1/4=0.25)" penwidth=2 style="filled,dashed"
+		0 [fillcolor="#56B4E9" fontcolor=white shape=circle]
+		1 [fillcolor="#56B4E9" fontcolor=white shape=circle]
+		2 [fillcolor="#56B4E9" fontcolor=white shape=circle]
+		3 [fillcolor="#D55E00" fontcolor=white shape=square]
+	}
+	subgraph cluster_C2 {
+		color="#444444" fillcolor="#E69F0060" fontsize=11 label="C2  (q_C=4/12, P_C=2/4=0.50)" penwidth=2 style="filled,dashed"
+		4 [fillcolor="#56B4E9" fontcolor=white shape=circle]
+		5 [fillcolor="#56B4E9" fontcolor=white shape=circle]
+		6 [fillcolor="#D55E00" fontcolor=white shape=square]
+		7 [fillcolor="#D55E00" fontcolor=white shape=square]
+	}
+	subgraph cluster_C3 {
+		color="#444444" fillcolor="#CC79A760" fontsize=11 label="C3  (q_C=4/12, P_C=3/4=0.75)" penwidth=2 style="filled,dashed"
+		8 [fillcolor="#56B4E9" fontcolor=white shape=circle]
+		9 [fillcolor="#D55E00" fontcolor=white shape=square]
+		10 [fillcolor="#D55E00" fontcolor=white shape=square]
+		11 [fillcolor="#D55E00" fontcolor=white shape=square]
+	}
+}

@@ -1,0 +1,26 @@
+graph ig {
+	fontname=Helvetica fontsize=12 label="Bipartite incidence graph  IG_H  of a hypergraph
+Apply labeling trick on IG_H to get hyperedge structural representations" labelloc=t nodesep=0.25 rankdir=LR ranksep=1.2
+	subgraph cluster_V {
+		color="#aaaaaa" label="nodes V" style=rounded
+		v1 [label=1 fillcolor="#D55E00" fontcolor=white fontname=Helvetica fontsize=11 penwidth=3 shape=circle style=filled]
+		v2 [label=2 fillcolor="#56B4E9" fontcolor=white fontname=Helvetica fontsize=11 penwidth=1 shape=circle style=filled]
+		v3 [label=3 fillcolor="#56B4E9" fontcolor=white fontname=Helvetica fontsize=11 penwidth=1 shape=circle style=filled]
+		v4 [label=4 fillcolor="#D55E00" fontcolor=white fontname=Helvetica fontsize=11 penwidth=3 shape=circle style=filled]
+		v5 [label=5 fillcolor="#56B4E9" fontcolor=white fontname=Helvetica fontsize=11 penwidth=1 shape=circle style=filled]
+	}
+	subgraph cluster_E {
+		color="#aaaaaa" label="hyperedges E" style=rounded
+		e1 [fillcolor="#F0E442" fontname=Helvetica fontsize=11 shape=square style=filled]
+		e2 [fillcolor="#F0E442" fontname=Helvetica fontsize=11 shape=square style=filled]
+		e3 [fillcolor="#F0E442" fontname=Helvetica fontsize=11 shape=square style=filled]
+	}
+	v1 -- e1 [color="#555555"]
+	v2 -- e1 [color="#555555"]
+	v3 -- e1 [color="#555555"]
+	v3 -- e2 [color="#555555"]
+	v4 -- e2 [color="#555555"]
+	v2 -- e3 [color="#555555"]
+	v4 -- e3 [color="#555555"]
+	v5 -- e3 [color="#555555"]
+}

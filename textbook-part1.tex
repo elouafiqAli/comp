@@ -1,0 +1,546 @@
+% ============================================================
+%  Part 1 — Probability Without Measure Theory
+%  Chapters 1–3
+% ============================================================
+
+\begin{tcolorbox}[prelude]
+This part expands Macro-tasks 1.1–1.3 of the Companion Reader into a
+self-contained, prose-driven treatment.  It is written in the same explanatory
+register as Parts 2 and~3, with the income-classification and traffic-queue
+running examples carried throughout so that abstract definitions stay tethered
+to something you can compute on a small table.  Three goals are unchanged: that
+you can \emph{recite} every definition cold, \emph{compute} every quantity by
+hand, and \emph{reproduce} every short argument with no gaps.  This revision
+corrects two numerical slips from an earlier draft, flagged inline where they
+occur.
+\end{tcolorbox}
+
+% ============================================================
+\chapter{Random Variables, Distributions, and Statistics}
+\label{ch:rvs}
+
+\section{Why We Stay Finite, and Why That Costs Us Nothing}
+\label{sec:finite}
+
+Probability in full generality leans on measure theory---$\sigma$-algebras,
+Lebesgue integration, the machinery needed to make sense of continuous
+distributions on uncountable spaces.  None of that is needed here, and it is
+worth being explicit about why, because the relief is permanent rather than
+temporary.  The paper's entire universe is finite: a finite vertex set $V$, a
+finite partition $\Pi$, a binary label $f : V \to \{0,1\}$.  When every set in
+sight is finite, probability reduces to counting with a normalisation, every sum
+is a finite sum, and the technical anxieties of the continuous theory---
+measurability, null sets, exchange of limit and integral---simply do not arise.
+A finite probability space is nothing more than a finite set
+$\Omega = \{\omega_1, \ldots, \omega_n\}$ together with weights $p(\omega)\ge0$
+summing to one, and everything in this chapter lives on such a space.
+
+Throughout, the mental picture is that some underlying outcome $\omega$---a
+person drawn from a population, a red-light phase chosen at random---is sampled
+once, and every ``random variable'' is a measurement read off that single
+outcome.
+
+\section{Discrete Random Variables and Their Distributions}
+\label{sec:discrete-rvs}
+
+A \textbf{discrete random variable} $X$ is a function
+$X : \Omega \to \mathcal{X}$ from the outcome space to some finite alphabet
+$\mathcal{X}$; it is the measurement, and $\omega$ is the thing measured.  Its
+\textbf{probability mass function} (pmf) records how much total weight lands on
+each possible value,
+\[
+  p_X(x) = \Pr[X = x] = \sum_{\omega \,:\, X(\omega) = x} p(\omega),
+\]
+and these masses sum to one over $\mathcal{X}$.  We write $p(x)$ for $p_X(x)$
+when no confusion can arise.
+
+It helps to fix three examples now and reuse them for the rest of the chapter.
+The cleanest is a \textbf{fair die}, $X\in\{1,\ldots,6\}$ with $p_X(x)=1/6$
+for every face.  The example that connects to the paper's experiments is the
+\textbf{income classification problem} drawn from the UCI Adult census data: we
+sample one individual $\omega$ from the population and read off both a feature
+vector $X(\omega)$ and a binary income label $Y(\omega)\in\{0,1\}$, where $1$
+means the person earns more than \$50{,}000 a year.  To keep tables small we
+compress education into three levels,
+$E \in \{\text{HS},\text{Some-College},\text{College+}\}$, and work with the
+approximate joint distribution shown in Table~\ref{tab:income}.
+
+\begin{table}[htbp]
+\centering
+\caption{Approximate joint distribution of education $E$ and income label $Y$.}
+\label{tab:income}
+\begin{tabular}{lccc}
+\toprule
+ & $Y=0$ (${\le}50$K) & $Y=1$ ($>50$K) & Marginal $p_E$ \\
+\midrule
+$E=\text{HS}$           & 0.32 & 0.04 & \textbf{0.36} \\
+$E=\text{Some-College}$ & 0.28 & 0.07 & \textbf{0.35} \\
+$E=\text{College+}$     & 0.14 & 0.15 & \textbf{0.29} \\
+\midrule
+Marginal $p_Y$          & \textbf{0.74} & \textbf{0.26} & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{p1_ch1_income_joint_v1.pdf}
+\caption{The joint distribution of Table~\ref{tab:income} as a heatmap with row and column marginals.  The dark cells in the $E=\text{College+}$ row drive most of the mutual information $I(Y;E)\approx 0.103$ bits computed in Chapter~\ref{ch:entropy}.}
+\label{fig:income-heatmap}
+\end{figure}
+
+Each interior cell is a joint probability: the entry $0.15$ says that 15\% of
+the population both holds a college degree and earns more than \$50K.  The third
+running example is a \textbf{traffic queue}: at the start of a randomly chosen
+red-light phase, $Q\in\{0,1,2,3,4{+}\}$ is the queue length and
+$W\in\{0,1,2,3\}$ is how many full phases a fresh arrival waits before clearing,
+with joint distribution given in Table~\ref{tab:traffic}.
+
+\begin{table}[htbp]
+\centering
+\caption{Joint distribution of queue length $Q$ and waiting time $W$.}
+\label{tab:traffic}
+\begin{tabular}{lccccc}
+\toprule
+ & $W=0$ & $W=1$ & $W=2$ & $W=3$ & $p_Q$ \\
+\midrule
+$Q=0$    & 0.10 & 0.00 & 0.00 & 0.00 & \textbf{0.10} \\
+$Q=1$    & 0.15 & 0.05 & 0.00 & 0.00 & \textbf{0.20} \\
+$Q=2$    & 0.05 & 0.15 & 0.05 & 0.00 & \textbf{0.25} \\
+$Q=3$    & 0.00 & 0.10 & 0.10 & 0.05 & \textbf{0.25} \\
+$Q\ge4$  & 0.00 & 0.02 & 0.08 & 0.10 & \textbf{0.20} \\
+\midrule
+$p_W$    & \textbf{0.30} & \textbf{0.32} & \textbf{0.23} & \textbf{0.15} & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{p1_ch1_traffic_joint_v1.pdf}
+\caption{Joint distribution of queue length and waiting time (Table~\ref{tab:traffic}) as a heatmap with marginals.  The diagonal mass concentration is what makes $Q$ a useful statistic for predicting $W$.}
+\label{fig:traffic-heatmap}
+\end{figure}
+
+\section{Marginal and Conditional Distributions}
+\label{sec:marginal-cond}
+
+Given a joint pmf $p_{X,Y}$, the \textbf{marginal} of $X$ is recovered by
+summing the other variable away,
+$p_X(x) = \sum_y p_{X,Y}(x,y)$---collapsing the joint table onto one axis by
+adding across the rows or down the columns.  From the income table, the marginal
+probability of a college degree is
+$p_E(\text{College+}) = 0.14 + 0.15 = 0.29$, and from the traffic table the
+marginal probability of waiting exactly one phase is
+$p_W(1) = 0 + 0.05 + 0.15 + 0.10 + 0.02 = 0.32$.
+
+The \textbf{conditional} distribution of $X$ given $Y=y$ restricts attention to
+the sub-population where $Y=y$ and renormalises so the surviving probabilities
+sum to one,
+\[
+  p_{X\mid Y}(x \mid y) = \frac{p_{X,Y}(x,y)}{p_Y(y)},
+  \qquad p_Y(y) > 0.
+\]
+Asking for the income distribution of college-educated people, we divide that
+row by its total: $p_{Y\mid E}(0 \mid \text{College+}) = 0.14/0.29 \approx
+0.483$ and $p_{Y\mid E}(1\mid\text{College+}) = 0.15/0.29 \approx 0.517$.
+Among the college-educated the split is essentially a coin flip---strikingly
+different from the population at large, where only 26\% are positive.  The
+traffic conditional is just as concrete: arriving to a queue of three, the wait
+distribution is the $Q=3$ row divided by $0.25$, namely $(0,0.40,0.40,0.20)$
+over $W\in\{0,1,2,3\}$.
+
+Three confusions reliably trip up first readers here, and naming them in advance
+is cheaper than discovering them later.  First, $p_{X\mid Y}$ is not a single
+number; for each fixed $y$ it is an \emph{entire distribution} over
+$\mathcal{X}$.  Second, marginalising (summing over a variable) and conditioning
+(dividing by a marginal) start from the same joint table but are opposite
+operations.  Third, the conditional is undefined when $p_Y(y) = 0$; in the
+paper this never bites because every partition cell is built to have positive
+mass.
+
+\section{Statistics and the Partitions They Induce}
+\label{sec:statistics}
+
+A \textbf{statistic} is any deterministic function applied to a random variable:
+a map $T : \mathcal{X}\to\mathcal{T}$ into some finite set, with $T\circ X$
+again a random variable.  Every statistic slices its domain into groups according
+to which value it returns.  The \textbf{partition induced by $T$} is the
+collection of preimages
+\[
+  \Pi_T = \bigl\{T^{-1}(t) : t \in T(\mathcal{X})\bigr\},
+  \qquad T^{-1}(t) = \{x : T(x) = t\},
+\]
+and because we only include values $t$ that $T$ actually attains, every one of
+these \textbf{cells} is nonempty; they are pairwise disjoint and together cover
+$\mathcal{X}$.  The indispensable observation is that the statistic and its
+induced partition carry \emph{the same information} in two languages: knowing
+$T(x)$ tells you which cell $x$ lies in, and knowing the cell tells you $T(x)$,
+but neither tells you \emph{which} element of the cell $x$ is.
+
+For a fair die with $T(x) = x \bmod 2$, the map sends the three even faces to
+$0$ and the three odd faces to $1$, so the induced partition is
+$\bigl\{\{2,4,6\},\{1,3,5\}\bigr\}$.  In the paper's central setting, the
+depth-$L$ Weisfeiler--Leman colouring is the statistic $T_{\mathrm{WL},L}(v)$,
+whose cells are the WL equivalence classes; every depth-$L$ message-passing
+network, whatever its weights, must emit one prediction per colour class.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{p3_ch7_statistics_as_partitions_v1.pdf}
+\caption{Four statistics on the same finite universe, each viewed as a partition.  The constant statistic gives one cell (knows nothing); the identity gives singletons (knows everything); intermediate statistics like parity or education-bracket sit in between.  The label $f$ may agree with the partition on some cells and disagree on others, and that is exactly what the per-cell error vector records.}
+\label{fig:statistics-as-partitions}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{p3_ch12_wl_iterations_v1.pdf}
+\caption{One round of $1$-WL colour refinement on a 6-vertex demo graph (two triangles sharing a vertex), shown at depths $0$, $1$, $2$, $3$.  Depth-$0$ has a single colour class; each iteration splits classes whose neighbour-multisets differ.  A depth-$L$ MPNN can emit at most one prediction per depth-$L$ colour class, so this colour count is the \emph{cell budget} of any depth-$L$ message-passing model on this graph.}
+\label{fig:wl-iterations}
+\end{figure}
+
+When $T$ is the \textbf{identity}, every point is its own cell---the partition
+is as fine as possible, and knowing $T(X)$ pins $X$ exactly.  When $T$ is
+\textbf{constant}, there is a single cell containing everything---knowing $T(X)$
+tells you nothing.  The substantive case is when $T$ is many-to-one and the
+label $f$ is \emph{not} constant within some cell: then $T$ has discarded
+label-relevant information and no cell-constant predictor can be perfect on that
+cell.
+
+\section{The Exit Test, Worked in Full}
+\label{sec:exit-test-1}
+
+Take the fair die $X\in\{1,\ldots,6\}$ and $T(x) = x \bmod 2$.  The partition
+is $\bigl\{\{2,4,6\},\{1,3,5\}\bigr\}$ and $T$ has pmf
+$p_T(0) = p_T(1) = 1/2$.  Because $T$ is a deterministic function of $X$, the
+joint mass factors as $p_{X,T}(x,t) = p_X(x)\cdot\mathbf{1}[T(x)=t]$.  Dividing
+by $p_T(t) = 1/2$, the conditional is uniform within each cell:
+$p_{X\mid T}(x\mid0) = \tfrac{1/6}{1/2} = \tfrac13$ for each even $x$ and zero
+for odd $x$.  Each conditional sums to one.  The interpretation to carry forward:
+observing the parity tells you which cell you are in but leaves $X$ uniform over
+the three survivors.
+
+\sectionrule
+
+% ============================================================
+\chapter{Expectation, Conditioning, and the Tower Rule}
+\label{ch:expectation}
+
+\section{Expectation and Its Linearity}
+\label{sec:expectation}
+
+For a real-valued random variable, the \textbf{expected value} is the
+probability-weighted average
+$\E[X] = \sum_x x\,p_X(x)$.  For a binary indicator this collapses to a
+probability: $\E[Y] = \Pr[Y=1] = 0.26$, and the traffic wait has
+$\E[W] = 0(0.30) + 1(0.32) + 2(0.23) + 3(0.15) = 1.23$ phases.
+
+The single most-used property is \textbf{linearity},
+$\E[aX + bZ] = a\,\E[X] + b\,\E[Z]$, which holds whether or not $X$ and $Z$
+are independent.  The standing warning is that linearity covers affine
+combinations only: in general $\E[f(X)] \ne f(\E[X])$ for a nonlinear $f$, and
+the size and direction of that gap is the subject of Jensen's inequality in
+Chapter~\ref{ch:jensen}.
+
+\section{Conditional Expectation, as a Number and as a Random Variable}
+\label{sec:conditional-expectation}
+
+Conditioning on a specific value gives a number:
+$\E[X \mid Y=y] = \sum_x x\,p_{X\mid Y}(x\mid y)$.  Among college-educated
+individuals,
+$\E[Y \mid E=\text{College+}] = p_{Y\mid E}(1\mid\text{College+}) \approx 0.517$,
+nearly double the unconditional $0.26$.  Given a queue of three, the expected
+wait is $\E[W \mid Q=3] = 1(0.40) + 2(0.40) + 3(0.20) = 1.80$ phases.
+
+The step that separates fluent readers from stuck ones is recognising that
+$\E[X\mid Y]$---without a specific value plugged in---is itself a
+\emph{random variable}: the function $y \mapsto \E[X\mid Y=y]$ evaluated at
+the random $Y$.  In the income example the three group means are
+$g(\text{HS}) = 0.04/0.36 \approx 0.111$,
+$g(\text{SC}) = 0.07/0.35 = 0.200$, and
+$g(\text{C+}) = 0.15/0.29 \approx 0.517$.
+In machine-learning language $\E[Y\mid X]$ is the \emph{regression function},
+and for a binary label it is exactly the posterior $\Pr[Y=1\mid X=x]$; the
+Bayes-optimal classifier predicts the positive label precisely when this
+posterior exceeds one half.
+
+Conditioning on a statistic $T(X)$ rather than on $X$ itself is the move the
+paper depends on.  Because $T(X)=t$ exactly when $X$ falls in the cell
+$T^{-1}(t)$, the conditional expectation $\E[Y\mid T(X)]$ is \emph{constant
+within each cell} and equals that cell's average label---it is the
+piecewise-constant ``cell-average map.''
+
+\section{The Law of Total Expectation}
+\label{sec:lte}
+
+Averaging the cell means back together recovers the global mean.  The
+\textbf{law of total expectation} states
+$\E[X] = \E\bigl[\E[X\mid Y]\bigr]$, and its proof is a one-line interchange
+of summation order.  Numerically on the income data,
+$0.111(0.36) + 0.200(0.35) + 0.517(0.29)
+ = 0.040 + 0.070 + 0.150 = 0.260 = \E[Y]$.
+The same identity is what lets the paper pass between the global Bayes error and
+a sum of per-cell errors.
+
+\section{The Tower Property for Statistics}
+\label{sec:tower}
+
+\begin{theorem}[Tower property]
+For a statistic $T$,
+\[
+  \E\bigl[\E[X \mid T(Y)] \;\big|\; Y\bigr] = \E[X \mid T(Y)].
+\]
+\end{theorem}
+
+\begin{proof}
+Fix any $y$ and set $t = T(y)$.  The quantity $\E[X\mid T(Y)=t]$ is a constant
+once $t$ is fixed, and the conditional expectation of a constant given $Y=y$ is
+that same constant; since $t=T(y)$ this is precisely $\E[X\mid T(Y)]$ evaluated
+at $Y=y$.  As $y$ was arbitrary, the identity holds everywhere.
+\end{proof}
+
+What the property encodes is an information hierarchy: knowing $Y$ is strictly
+more than knowing $T(Y)$ unless $T$ is injective.  The tower property holds
+because $T$ is a function of $Y$ \emph{alone}.  If $T$ depended on some
+exogenous randomness independent of $Y$, then $\E[X\mid T(Y)=t]$ would no longer
+be constant given $Y=y$, and the property would fail.  The determinism of
+statistics established in Section~\ref{sec:statistics} is exactly what keeps the
+tower property safe.
+
+\section{Why Coarsening Costs You: Conditioning on $Y$ versus on $T(Y)$}
+\label{sec:coarsening}
+
+The single most consequential distinction in Part~1 is between conditioning on
+$Y$ and on $T(Y)$.  Conditioning on $Y$ produces $\E[X\mid Y]$, a function that
+takes a different value for each distinct $y$; conditioning on $T(Y)$ produces
+$\E[X\mid T(Y)]$, a function \emph{constant on each cell}.
+
+A numerical illustration makes the loss vivid.
+
+\begin{example}[Coarsening quadruples the error]
+\label{ex:coarsening}
+Suppose a cell $C$ splits into two kinds of member: 60\% of the cell's mass are
+people whose true posterior is $\Pr[Y=1\mid X=x] = 0.90$, and the remaining 40\%
+have $\Pr[Y=1\mid X=x] = 0.10$.  A predictor that sees the full features errs
+with probability $\min(0.90,0.10)=0.10$ on each kind, for a within-cell error of
+10\% either way.  A predictor that sees only the cell label has access to a
+single number, the cell-average posterior $0.60(0.90)+0.40(0.10)=0.58$.  Since
+$0.58>1/2$, the best cell-constant rule predicts the positive label for the entire
+cell, and it is wrong exactly on the members whose true label is negative---a
+fraction $1-0.58 = 0.42$ of the cell.
+
+The cell-constant restriction has therefore driven the error from 10\% to
+\textbf{42\%, more than quadrupling it}.  (An earlier draft misstated this as
+40\%, reasoning that ``the 40 negative individuals'' are misclassified; that is
+wrong because the 40\% low-posterior members are only 90\% negative and some of
+the 60\% high-posterior members are negative too.  The correct figure is one
+minus the cell-average posterior, $0.42$.)
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{p1_ch2_cost_of_coarsening_v1.pdf}
+\caption{Cost of coarsening: when 60\% of a cell has true posterior $0.90$ and 40\% has $0.10$, the per-point predictor errs only 10\% of the time while a cell-constant predictor must err on $1-0.58=0.42$ of the cell.}
+\label{fig:cost-coarsening}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{p1_ch2_tower_rule_v1.pdf}
+\caption{Tower rule on the income partition: $\mathbb{E}[Y]=\sum_c q_C P_C = 0.26$, the weighted average of cell posteriors.  Only the College+ cell crosses the majority threshold $1/2$.}
+\label{fig:tower-income}
+\end{figure}
+
+The quantity the paper calls the partition-conditional entropy is precisely a
+measure of this within-cell mixing, and its Theorem~1 will pin, from both sides,
+how much of the mixing converts into irreducible error.
+
+\sectionrule
+
+% ============================================================
+\chapter{Jensen, Hoeffding, Bootstrap, and Bonferroni}
+\label{ch:jensen}
+
+\section{Jensen's Inequality}
+\label{sec:jensen}
+
+A function is \textbf{convex} if it lies below each of its chords---formally
+$f(\lambda x + (1-\lambda)y) \le \lambda f(x) + (1-\lambda)f(y)$ for
+$\lambda\in[0,1]$---with the squared loss $x^2$, the exponential $e^x$, the
+absolute value, and the negative log $-\log x$ as the standard instances.  A
+function is \textbf{concave} when $-f$ is convex; the log, the square root, and
+the binary entropy $\Hbin$ are the cases that recur in the paper.
+
+\begin{theorem}[Jensen's inequality]
+If $f$ is convex, $\E[f(X)] \ge f(\E[X])$.  If $f$ is concave,
+$\E[f(X)] \le f(\E[X])$.  Equality holds only when $f$ is affine on the support
+of $X$, or when $X$ is degenerate.
+\end{theorem}
+
+The concave direction is the one the paper leans on: because $\Hbin$ is strictly
+concave, the \emph{average} per-cell entropy is at most the entropy of the
+\emph{average} positive rate,
+$\E[\Hbin(P)] \le \Hbin(\E[P])$, which is exactly the step that produces the
+lower (Fano) side of the bracket.  The recurring mistake is to memorise Jensen
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{p1_ch3_jensen_chord_v1.pdf}
+\caption{Jensen on the concave $\Hbin$: the chord between two cell posteriors $p_1=0.10$ and $p_2=0.70$ (equal masses) lies \emph{below} the curve evaluated at the parent mean $\bar p=0.40$.  The vertical gap is exactly $\Hbin(\E[P])-\E[\Hbin(P)]$, which is what refinement gives away to the Fano lower bound.}
+\label{fig:jensen}
+\end{figure}
+in the convex direction and forget that concave functions flip it.
+
+\section{Hoeffding's Inequality}
+\label{sec:hoeffding}
+
+\begin{theorem}[Hoeffding's inequality]
+For independent $X_1,\ldots,X_n$ with each $X_i\in[a,b]$, sample mean
+$\bar{X}$, and true mean $\mu$, the two-sided bound is
+\[
+  \Pr\bigl[\abs{\bar{X}-\mu}\ge t\bigr]
+  \;\le\; 2\exp\!\left(\frac{-2nt^2}{(b-a)^2}\right).
+\]
+\end{theorem}
+
+A worked case fixes the scale.  A classifier tested on $n=1000$ fresh examples
+has each error indicator in $[0,1]$, so $b-a=1$; asking whether the true error
+lies within $\pm0.03$ of the observed rate gives
+$2e^{-2(1000)(0.03)^2} = 2e^{-1.8} \approx 0.33$---a one-in-three chance of
+being off by three points.  Demanding 95\% confidence and solving
+$2e^{-2000t^2}=0.05$ yields $t \approx 0.043$, so at a thousand examples
+Hoeffding certifies the estimate to within about four points.
+
+The bound is honest but conservative: it uses only the range $[a,b]$ and ignores
+the variance, where the sharper Bernstein bound would exploit it; that gap is
+what makes Hoeffding noticeably wider than the bootstrap interval.
+
+\section{The Bootstrap Percentile Interval}
+\label{sec:bootstrap}
+
+Because Hoeffding ignores the shape of the distribution, it overpays for
+quantities like proportions whose variance $p(1-p)\le 1/4$ is far below the
+worst the range allows.  The bootstrap adapts to the data's actual variability
+by reusing the sample to simulate the sampling distribution of the estimator.
+Given a sample and a statistic $\widehat\theta$, one draws $B\ge1000$ resamples
+of the same size \emph{with replacement}, recomputes the statistic on each, sorts
+the resulting values, and reports the interval from the $(\alpha/2)$ to the
+$(1-\alpha/2)$ empirical quantile.
+
+Estimating the income-above-50K fraction from $n=500$ with $\widehat{p}=0.24$,
+a bootstrap run might place the 2.5th and 97.5th percentiles near $0.204$ and
+$0.278$, a width of about $0.074$, against the Hoeffding interval
+$[0.197,0.283]$ of width $0.086$---roughly 14\% narrower here.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\linewidth]{p1_ch3_hoeffding_rate_v1.pdf}\hfill
+\includegraphics[width=0.48\linewidth]{p1_ch3_hoeffding_vs_bootstrap_v1.pdf}
+\caption{Left: Hoeffding's 95\% half-width shrinks like $\Theta(1/\sqrt{n})$ and pays an extra $\sqrt{\log K}$ for Bonferroni budget $K$.  Right: on UCI Adult the percentile bootstrap is consistently $\approx 2.7\times$ narrower than Hoeffding at every $n$.}
+\label{fig:hoeffding-rate}
+\end{figure}
+
+The two methods sit on opposite sides of a trade-off.  Hoeffding is
+\emph{guaranteed} for any distribution at any sample size but can be far too
+wide; the bootstrap is \emph{asymptotically} valid---trustworthy as $n$
+grows---but can understate uncertainty when $n$ is small, when the statistic has
+heavy tails, or when it depends on extreme quantiles.  The paper's experiments
+run at large $n$, where the bootstrap is well justified, while its finite-sample
+\emph{theorem} falls back on Hoeffding precisely because validity there must be
+unconditional.
+
+\section{The Bonferroni / Union Bound}
+\label{sec:bonferroni}
+
+\begin{theorem}[Union bound / Bonferroni correction]
+$\Pr\bigl[\bigcup_k A_k\bigr] \le \sum_k \Pr[A_k]$.  Consequently, if each
+per-cell interval is allowed to fail with probability $\alpha/K$, the chance
+that \emph{any} of the $K$ fails is at most $\alpha$.
+\end{theorem}
+
+Consider a tree with $K=10$ leaves and a target of 95\% simultaneous confidence.
+Each leaf is held to level $\alpha/K = 0.005$; inverting the two-sided Hoeffding
+bound $2e^{-2n_k t^2}=\alpha/K$ gives a half-width
+\[
+  t = \sqrt{\frac{\ln(2K/\alpha)}{2n_k}},
+\]
+which for $n_k=2000$ is about $0.039$.  Against the single-leaf interval at the
+same overall confidence, the simultaneous requirement inflates every interval by
+the factor
+$\sqrt{\ln(400)/\ln(40)} = \sqrt{5.99/3.69} \approx \mathbf{1.27}$---about 27\%
+wider.  (An earlier draft quoted 33\% here by mixing a one-sided convention into
+a two-sided calculation; under the consistent two-sided convention the factor is
+$1.27$.)
+
+As a partition refines, $K$ grows and the Bonferroni penalty grows like
+$\sqrt{\log K}$, which is the precise sense in which finer partitions are more
+expressive but demand more data per cell to certify---the tension that resurfaces
+in the paper's finite-sample theorem.
+
+\sectionrule
+
+% ============================================================
+\section*{Part~1 Exit Tests}
+\label{sec:exit-tests-1}
+
+\begin{exercise}[Random variables and statistics]
+For the fair die with $T(x)=x\bmod 2$, write the partition, the pmf of $T$, and
+the conditional $p_{X\mid T}$, verify each conditional sums to one, and compute
+$\E[X\mid T=0]$ and $\E[X\mid T=1]$.
+\textit{Answers:} partition $\{\{2,4,6\},\{1,3,5\}\}$;
+$p_T(0)=p_T(1)=1/2$; $p_{X\mid T}(\cdot\mid0)=1/3$ on $\{2,4,6\}$ and $0$
+elsewhere; $\E[X\mid T=0]=4$ and $\E[X\mid T=1]=3$.
+\end{exercise}
+
+\begin{exercise}[Expectation and conditioning]
+Using the income table (Table~\ref{tab:income}), compute the three group means
+$\E[Y\mid E]$, verify the law of total expectation returns $\E[Y]=0.26$, and
+explain in one sentence why $\E[Y\mid E]$ is a coarsening of $\E[Y\mid X]$ for
+the full feature vector $X$.
+\end{exercise}
+
+\begin{exercise}[Concentration]
+For $n=500$ and range $[0,1]$, find the half-width $t$ giving a two-sided
+Hoeffding bound of $0.05$.  Then, splitting the 500 samples across $K=5$ equal
+cells of 100 each, find the per-cell half-width needed for 95\% simultaneous
+confidence by Bonferroni.  Finally, state whether $\Hbin(p)$ is convex or
+concave and write Jensen's inequality for it in one line.
+\end{exercise}
+
+\sectionrule
+
+% ============================================================
+\section*{Summary Table — Part~1 Formulae and Their Roles}
+
+\begin{longtable}{@{}p{3.2cm}p{6.8cm}p{4.5cm}@{}}
+\toprule
+\textbf{Object} & \textbf{Definition} & \textbf{Role in the paper} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Conditional pmf &
+  $p_{X\mid Y}(x\mid y) = p_{X,Y}(x,y)/p_Y(y)$ &
+  Defines per-cell label distributions \\[4pt]
+Statistic / induced partition &
+  $\Pi_T = \{T^{-1}(t): t\in T(\mathcal{X})\}$ &
+  The model's expressivity bottleneck \\[4pt]
+Conditional expectation &
+  $\E[Y\mid T(X)]$, constant on cells &
+  Best cell-constant predictor $=$ cell mean \\[4pt]
+Law of total expectation &
+  $\E[X] = \E[\E[X\mid Y]]$ &
+  Global error as a sum of per-cell errors \\[4pt]
+Tower property &
+  $\E[\E[X\mid T(Y)]\mid Y] = \E[X\mid T(Y)]$ &
+  Coarse statistics discard information \\[4pt]
+Jensen (concave $\Hbin$) &
+  $\E[\Hbin(P)] \le \Hbin(\E[P])$ &
+  Produces the Fano lower bound \\[4pt]
+Hoeffding &
+  $\Pr[\abs{\bar{X}-\mu}\ge t]\le 2e^{-2nt^2/(b-a)^2}$ &
+  Unconditional finite-sample certificate \\[4pt]
+Bonferroni &
+  $\Pr[\bigcup_k A_k]\le\sum_k\Pr[A_k]$ &
+  Simultaneous coverage across $K$ cells \\
+\end{longtable}

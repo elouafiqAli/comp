@@ -1,0 +1,658 @@
+% ============================================================
+%  Part 2 — Information Theory You Actually Use
+%  Chapters 4–6
+% ============================================================
+
+\begin{tcolorbox}[prelude]
+This part expands Macro-tasks 2.1–2.3 of the Companion Reader into a
+self-contained chapter, continuing the chapter numbering from Part~1 (which
+ended at Chapter~3).  The same income-classification and traffic-queue examples
+reappear here so that the abstract information-theoretic quantities stay anchored
+to something concrete.  The goal is threefold: that you can \emph{recite} every
+definition cold, \emph{mechanically compute} every quantity by hand on a small
+table, and \emph{reproduce every proof} on a board with no gaps.  The two central
+inequalities of the whole paper---Fano and Hellman--Raviv---are proved here in
+full, and the chapter closes by assembling them into the paper's Theorem~1.
+\end{tcolorbox}
+
+% ============================================================
+\chapter{Entropies}
+\label{ch:entropy}
+
+\section{The One Question Entropy Answers}
+\label{sec:entropy-intuition}
+
+Before any formula, fix the intuition.  Entropy measures \textbf{uncertainty},
+and the cleanest operational reading is: \emph{if I must guess the value of a
+random variable, and I am scored by how surprised I am when the truth is
+revealed, how much surprise should I expect on average?}  A fair coin is more
+uncertain than a coin that lands heads 99\% of the time, and entropy is the
+number that makes ``more uncertain'' precise.
+
+Throughout, logarithms are base 2 unless stated otherwise, so entropy is
+measured in \textbf{bits}.  One bit is the uncertainty of a single fair coin
+flip.
+
+\section{Shannon Entropy}
+\label{sec:shannon}
+
+\begin{definition}[Shannon entropy]\label{def:shannon}
+Let $X$ be a discrete random variable with pmf $p_X$ on a finite alphabet
+$\mathcal{X}$.  Its \textbf{Shannon entropy} is
+\[
+  H(X) = -\sum_{x\in\mathcal{X}} p_X(x)\,\log_2 p_X(x).
+\]
+By convention $0\log_2 0 = 0$, justified by $\lim_{t\to0^+} t\log_2 t = 0$.
+\end{definition}
+
+The quantity $-\log_2 p_X(x)$ is called the \textbf{surprise} or
+\textbf{self-information} of the outcome $x$.  Shannon entropy is the
+\emph{expected surprise}, $H(X) = \E[-\log_2 p_X(X)]$.
+
+\paragraph{Worked computation (the die).}
+For a fair die, $p_X(x)=1/6$ for each of the six faces, so every outcome carries
+the same surprise $-\log_2(1/6)=\log_2 6$, and the average is
+\[
+  H(X) = -\sum_{x=1}^{6}\tfrac16\log_2\tfrac16 = \log_2 6 \approx 2.585 \text{ bits.}
+\]
+
+\paragraph{Worked computation (the income label).}
+The income label $Y\in\{0,1\}$ has $\Pr[Y=1]=0.26$.  Then
+\[
+  H(Y) = -0.26\log_2 0.26 - 0.74\log_2 0.74 \approx 0.505 + 0.322 = 0.827 \text{ bits.}
+\]
+
+Two structural facts must be internalised.  First, $H(X)=0$ if and only if $X$
+is deterministic (some outcome has probability 1).  Second, $H(X)\le\log_2
+\abs{\mathcal{X}}$, with equality if and only if $X$ is uniform.  Both bounds
+are instances of Jensen's inequality applied to the concave $\log$.
+
+\section{Binary Entropy and Its Inverse}
+\label{sec:binary-entropy}
+
+\begin{definition}[Binary entropy function]\label{def:binary-entropy}
+For $p\in[0,1]$,
+\[
+  \Hbin(p) = -p\log_2 p - (1-p)\log_2(1-p).
+\]
+\end{definition}
+
+Four properties of $\Hbin$ control nearly every argument in the paper.
+\begin{enumerate}[nosep]
+  \item \textbf{Strictly concave} on $[0,1]$.
+  \item \textbf{Symmetric about $1/2$}: $\Hbin(p)=\Hbin(1-p)$.
+  \item \textbf{Maximum value of 1 at $p=1/2$} (fair coin, maximal uncertainty).
+  \item \textbf{Minimum value of 0 at $p\in\{0,1\}$} (certain outcome).
+\end{enumerate}
+
+The symmetry is load-bearing: in the paper each cell $C$ has a positive fraction
+$P_C$ and a Bayes error $e_C = \min(P_C,1-P_C)\in[0,\tfrac12]$.  Because
+$\Hbin(P_C) = \Hbin(1-P_C) = \Hbin(e_C)$, the partition-conditional entropy can
+be written interchangeably in terms of the raw fraction $P_C$ or the error $e_C$.
+
+The inverse $\HbinInv:[0,1]\to[0,\tfrac12]$ is the well-defined inverse of
+$\Hbin$ restricted to the increasing branch $[0,\tfrac12]$.  Being the inverse of
+a concave increasing function, $\HbinInv$ is \textbf{convex} and increasing,
+with $\HbinInv(0)=0$ and $\HbinInv(1)=\tfrac12$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{p2_ch4_entropy_main_v1.pdf}
+\caption{The binary entropy curve $\Hbin(p)$ (black), the Bayes error $\min(p,1-p)$ (blue), and the Hellman--Raviv envelope $\tfrac12 \Hbin(p)$ (orange).  The yellow region is the scalar gap that, summed over cells with $p^\star=1/5$, integrates to the maximum bracket width $w^\star$.}
+\label{fig:hbin-main}
+\end{figure}
+
+Three evaluations appear repeatedly:
+$\Hbin(1/4)\approx0.8113$, $\Hbin(0.26)\approx0.827$, and
+$\Hbin(1/5)\approx0.7219$ (this last governs the width of the entire bracket,
+Chapter~\ref{ch:inequalities}).
+
+\section{Conditional Entropy}
+\label{sec:cond-entropy}
+
+\begin{definition}[Conditional entropy]\label{def:cond-entropy}
+First, conditioning on a specific value:
+\[
+  H(X\mid Y=y)
+  = -\sum_x p_{X\mid Y}(x\mid y)\,\log_2 p_{X\mid Y}(x\mid y).
+\]
+The \textbf{conditional entropy} $H(X\mid Y)$ averages these stratum-entropies:
+\[
+  H(X\mid Y) = \sum_y p_Y(y)\,H(X\mid Y=y).
+\]
+\end{definition}
+
+$H(X\mid Y)$ is exactly an \emph{expectation over cells of a within-cell
+uncertainty}---the same shape as the law of total expectation.
+
+\paragraph{The identity that connects this chapter to the paper.}
+Take $X=f$ (the binary label) and let the conditioning variable be the cell
+index $C(v)$ produced by $\Pi$.  Then within cell $C$ the label is a binary
+variable with positive fraction $P_C$, so $H(f\mid C(v)=C) = \Hbin(P_C)$, and
+\[
+  H(f\mid\Pi)
+  \;:=\; H(f\mid C(v))
+  \;=\; \sum_C q_C\,\Hbin(P_C)
+  \;=\; \sum_C q_C\,\Hbin(e_C).
+\]
+This is \emph{the} partition-conditional entropy of the paper.
+
+\paragraph{Worked computation (income, education partition).}
+The within-group positive fractions are
+$P_{\mathrm{HS}} \approx 0.111$, $P_{\mathrm{SC}} = 0.200$,
+$P_{\mathrm{C+}} \approx 0.517$, with group masses $0.36$, $0.35$, $0.29$.
+Then
+\begin{align*}
+  H(f\mid\Pi)
+  &= 0.36\,\Hbin(0.111) + 0.35\,\Hbin(0.200) + 0.29\,\Hbin(0.517) \\
+  &\approx 0.36(0.503) + 0.35(0.722) + 0.29(0.999) \\
+  &\approx 0.181 + 0.253 + 0.290 = 0.724 \text{ bits.}
+\end{align*}
+Keep this number $0.724$; it will be run through the bracket in
+Chapter~\ref{ch:inequalities}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{p2_ch4_cond_entropy_decomp_v1.pdf}
+\caption{The conditional entropy $H(f\mid\Pi)$ on the income partition, decomposed as a stacked bar $\sum_C q_C\,\Hbin(P_C)$.  The dashed line marks the prior $H(Y)=0.827$; the gap $H(Y)-H(f\mid\Pi)=I(Y;E)\approx 0.103$ bits is what education ``tells you'' about income.}
+\label{fig:cond-entropy}
+\end{figure}
+
+A theorem you will use constantly is that $H(X\mid Y) \le H(X)$: on average,
+learning $Y$ never increases your uncertainty about $X$.  This is again Jensen
+applied to the concave $\Hbin$.  But there is a subtlety: the inequality is
+about the \emph{average} over $Y$.  For a \emph{particular} value $y$, it is
+entirely possible that $H(X\mid Y=y) > H(X)$.  In the income example,
+$H(Y\mid E=\text{C+}) \approx 0.999 > H(Y) \approx 0.827$, yet the average
+conditional entropy $0.724 < 0.827$.
+
+\section{Mutual Information}
+\label{sec:mi}
+
+\begin{definition}[Mutual information]\label{def:mi}
+\[
+  I(X;Y) = H(X) - H(X\mid Y).
+\]
+\end{definition}
+
+$I(X;Y)$ is always nonnegative, with equality if and only if $X$ and $Y$ are
+independent.  It is symmetric: $I(X;Y)=I(Y;X)$.
+
+\paragraph{Worked computation (income).}
+$I(Y;E) = 0.827 - 0.724 \approx 0.103$ bits---knowing a person's education
+removes about $0.10$ bits of uncertainty about their income label.
+
+A decision tree's information-gain splitting criterion is exactly the
+\emph{reduction in $H(f\mid\Pi)$ when a cell is refined by a candidate split},
+i.e.\ the mutual information between the label and the proposed split.  The
+bracket converts that internal training-time quantity into an external error
+guarantee.
+
+\section{The Chain Rule for Entropy}
+\label{sec:chain-rule}
+
+\begin{theorem}[Chain rule for entropy]\label{thm:chain-rule}
+\[
+  H(X,Y) = H(X) + H(Y\mid X).
+\]
+\end{theorem}
+
+\begin{proof}
+Write the joint entropy and factor $p_{X,Y}(x,y) = p_X(x)\,p_{Y\mid X}(y\mid x)$:
+\[
+  H(X,Y)
+  = -\!\sum_{x,y} p_{X,Y}(x,y)\log_2\bigl(p_X(x)\,p_{Y\mid X}(y\mid x)\bigr).
+\]
+Split the logarithm of the product into a sum of logarithms.  In the first sum,
+$\log_2 p_X(x)$ does not depend on $y$, so summing over $y$ collapses it to
+$p_X(x)$, giving $H(X)$.  The second term is, by definition, $H(Y\mid X)$.
+\end{proof}
+
+Iterating gives $H(X_1,\ldots,X_n) = \sum_{i=1}^n H(X_i\mid X_1,\ldots,X_{i-1})$,
+the engine behind the data-processing inequality needed for Fano.
+
+\section{Rényi Entropies and the Min-Entropy}
+\label{sec:renyi}
+
+\begin{definition}[Rényi entropy of order $\alpha$]\label{def:renyi}
+For $\alpha\in(0,\infty)$ with $\alpha\ne1$,
+\[
+  R_\alpha(X)
+  = \frac{1}{1-\alpha}\,\log_2\!\Bigl(\sum_x p_X(x)^\alpha\Bigr).
+\]
+\end{definition}
+
+Three settings of the dial $\alpha$ have names and operational meanings.
+
+\begin{itemize}[nosep]
+  \item $\alpha\to1$: Shannon entropy $H(X)$ (by l'H\^opital's rule).
+  \item $\alpha\to0$: Hartley (max-) entropy $R_0(X)=\log_2\abs{\mathrm{supp}(X)}$.
+  \item $\alpha\to\infty$: \textbf{min-entropy}
+        $R_\infty(X) = -\log_2\max_x p_X(x)$.
+  \item $\alpha=2$: collision entropy
+        $R_2(X) = -\log_2\sum_x p_X(x)^2$.
+\end{itemize}
+
+$R_\alpha(X)$ is \textbf{non-increasing in $\alpha$}, so
+$R_0(X) \ge H(X) \ge R_2(X) \ge R_\infty(X)$.
+
+\paragraph{Worked computation.}
+For $p=(0.7,0.2,0.1)$:
+\[
+  R_0 = \log_2 3 \approx 1.585,\quad
+  H \approx 1.157,\quad
+  R_2 = -\log_2 0.54 \approx 0.889,\quad
+  R_\infty = -\log_2 0.7 \approx 0.515.
+\]
+
+\section{Shannon vs Min-Entropy vs Collision, and Why the Paper Uses Both}
+\label{sec:entropy-roles}
+
+\paragraph{The Bayes-error identity.}
+The best strategy for predicting $X$ with no side information is to always guess
+the most probable value; the prior Bayes error is exactly a min-entropy quantity:
+\[
+  \varepsilon_X = 1 - \max_x p_X(x) = 1 - 2^{-R_\infty(X)}.
+\]
+
+\paragraph{The apparent puzzle, and its resolution.}
+The object the paper wants to control, the Bayes error $\estarPi$, is a
+min-entropy-flavoured quantity---built from per-cell minima
+$e_C=\min(P_C,1-P_C)$---and yet the functional the paper computes and brackets
+with is the Shannon conditional entropy $H(f\mid\Pi)$.  Why mix the two?
+
+The answer has three parts.  First, \textbf{Shannon conditional entropy is the
+quantity practitioners already compute}: a decision tree's information gain is a
+change in $H(f\mid\Pi)$.  Second, \textbf{Shannon conditional entropy behaves
+well under refinement}: because $\Hbin$ is concave, subdividing a cell can only
+lower $H(f\mid\Pi)$.  Third, and decisively, \textbf{Shannon conditional entropy
+is the only elementary scalar functional of $(\Pi,f)$ that admits a matching
+bound from \emph{both} sides in closed form}: Fano (1961) lower-bounds the error
+by a function of $H$, and Hellman--Raviv (1970) upper-bounds it by a function of
+$H$, and the two functions are close.
+
+So the right way to see Theorem~1 is as a \textbf{bridge between two members of
+the Rényi family}: it relates the computable, well-behaved, refinement-monotone
+Shannon functional to the operationally meaningful min-entropy functional
+$\estarPi$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{p2_ch4_renyi_family_v1.pdf}
+\caption{The Rényi family $R_\alpha$ on the distribution $(0.55,0.25,0.15,0.05)$.  $R_0=\log_2|\mathrm{supp}|$ (Hartley) and $R_\infty=-\log_2\max_x p_X(x)$ (min-entropy) bracket the family; Shannon $H$ and collision $R_2$ live in between.  Theorem~1 bridges the Shannon and min-entropy endpoints of this curve in the conditional regime.}
+\label{fig:renyi}
+\end{figure}
+
+\sectionrule
+
+% ============================================================
+\chapter{The Three Classical Inequalities}
+\label{ch:inequalities}
+
+\section{The Sandwich, in One Picture}
+\label{sec:sandwich}
+
+Fix a partition and a label, and read off two numbers: the Bayes error
+$\estarPi$ and the conditional entropy $H=H(f\mid\Pi)$.  The entire theoretical
+content of the paper is that the pair $(\estarPi,H)$ cannot land anywhere it
+likes in the plane; it is trapped in a thin lens-shaped region between two
+curves.  The lower curve is \textbf{Fano's inequality}, the upper line is
+\textbf{Hellman--Raviv}, and \textbf{Feder--Merhav} says these two boundaries
+are exactly the edges of the achievable region.
+
+\section{Hellman--Raviv: The Upper Boundary}
+\label{sec:hellman-raviv}
+
+\begin{theorem}[Hellman--Raviv, conditional form]\label{thm:hr}
+For any $X$ and $Y$ with $X$ binary, the Bayes error satisfies
+\[
+  \varepsilon \;\le\; \tfrac12\,H(X\mid Y).
+\]
+In partition language: $\estarPi \le \tfrac12 H(f\mid\Pi)$.
+\end{theorem}
+
+Everything reduces to a one-variable scalar inequality.
+
+\begin{lemma}[Scalar Hellman--Raviv]\label{lem:scalar-hr}
+For every $p\in[0,1]$,
+\[
+  \min(p,\,1-p) \;\le\; \tfrac12\,\Hbin(p),
+\]
+with equality if and only if $p\in\{0,\tfrac12,1\}$.
+\end{lemma}
+
+\begin{proof}
+By symmetry about $1/2$, it suffices to prove the inequality on $p\in[0,1/2]$,
+where $\min(p,1-p)=p$.  Define
+\[
+  g(p) = \tfrac12\Hbin(p) - p, \qquad p\in[0,\tfrac12].
+\]
+The function $g$ is a sum of the concave function $\tfrac12\Hbin$ and the linear
+function $-p$, hence concave on $[0,\tfrac12]$.  A concave function attains its
+minimum at an endpoint.  At both endpoints: $g(0)=0$ and
+$g(1/2) = \tfrac12\cdot1 - \tfrac12 = 0$.  Since both endpoint values are zero
+and $g$ is concave, $g$ lies above the chord joining them (the zero function),
+so $g(p)\ge0$ throughout.  Equality at an interior $p_0\in(0,1/2)$ would force
+$g\equiv0$ on $[0,1/2]$, contradicting the strict concavity of $\Hbin$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:hr}]
+Apply Lemma~\ref{lem:scalar-hr} inside each cell with $p=P_C$:
+\[
+  e_C \le \tfrac12\Hbin(P_C).
+\]
+Multiply by $q_C\ge0$ and sum over all cells:
+\[
+  \sum_C q_C e_C \le \tfrac12\sum_C q_C\Hbin(P_C).
+\]
+The left side is $\estarPi$ and the right side is $\tfrac12 H(f\mid\Pi)$.
+\end{proof}
+
+\paragraph{Worked check (income partition).}
+With $H(f\mid\Pi)\approx0.724$, Hellman--Raviv promises
+$\estarPi \le \tfrac12(0.724) = 0.362$.  The true error is $0.250$, comfortably
+under the ceiling.
+
+\section{Fano: The Lower Boundary}
+\label{sec:fano}
+
+\begin{theorem}[Fano's inequality]\label{thm:fano}
+Let $X$ take values in an alphabet of size $M$, and let
+$X\to Y\to\hat{X}$ be any predictor with error $P_e = \Pr[\hat{X}\ne X]$.  Then
+\[
+  H(X\mid Y) \le \Hbin(P_e) + P_e\log_2(M-1).
+\]
+For the \textbf{binary} case $M=2$, the term $\log_2(M-1)=0$ vanishes and
+\[
+  H(X\mid Y) \le \Hbin(P_e).
+\]
+Applying the increasing inverse $\HbinInv$ to both sides yields the lower bound
+on error:
+\[
+  P_e \ge \HbinInv\bigl(H(X\mid Y)\bigr).
+\]
+\end{theorem}
+
+We give two proofs.
+
+\begin{proof}[Proof~1---Binary lower bound by Jensen]
+Write $H(f\mid\Pi) = \sum_C q_C\Hbin(e_C)$.  Since $\Hbin$ is concave and the
+$q_C$ are nonneg\-ative and sum to 1, Jensen gives
+\[
+  H(f\mid\Pi) = \sum_C q_C\,\Hbin(e_C)
+  \;\le\; \Hbin\!\Bigl(\sum_C q_C e_C\Bigr) = \Hbin(\estarPi).
+\]
+Applying $\HbinInv$ (increasing) to both ends: $\HbinInv(H(f\mid\Pi)) \le
+\estarPi$.
+\end{proof}
+
+\begin{proof}[Proof~2---General Fano by data processing on the error indicator]
+We first state and prove the tool needed.
+
+\begin{lemma}[Data-processing inequality]\label{lem:dpi}
+If $X\to Y\to Z$ is a Markov chain, then $I(X;Z)\le I(X;Y)$, equivalently
+$H(X\mid Z)\ge H(X\mid Y)$.
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem:dpi}]
+Expand $I(X;Y,Z)$ by the chain rule in two orders:
+\begin{align*}
+  I(X;Y,Z) &= I(X;Y) + I(X;Z\mid Y), \\
+  I(X;Y,Z) &= I(X;Z) + I(X;Y\mid Z).
+\end{align*}
+The Markov property $X\perp Z\mid Y$ makes $I(X;Z\mid Y)=0$.  Equating and
+using $I(X;Y\mid Z)\ge0$: $I(X;Y)\ge I(X;Z)$.
+\end{proof}
+
+Now prove Fano.  Introduce the error indicator $E=\mathbf{1}\{\hat{X}\ne X\}$,
+with $\Pr[E=1]=P_e$.  Expand $H(E,X\mid\hat{X})$ by the chain rule in two
+orders:
+\[
+  H(X\mid\hat{X}) + \underbrace{H(E\mid X,\hat{X})}_{=0}
+  = H(E\mid\hat{X}) + H(X\mid E,\hat{X}).
+\]
+Hence $H(X\mid\hat{X}) = H(E\mid\hat{X}) + H(X\mid E,\hat{X})$.
+
+Bound each term.  $H(E\mid\hat{X})\le H(E)=\Hbin(P_e)$.  Splitting on the
+value of $E$: when $E=0$ then $X=\hat{X}$ so $H(X\mid E=0,\hat{X})=0$; when
+$E=1$ then $X$ ranges over $M-1$ values, so $H(X\mid E=1,\hat{X})\le
+\log_2(M-1)$.  Therefore $H(X\mid E,\hat{X})\le P_e\log_2(M-1)$.  Combining:
+\[
+  H(X\mid\hat{X})\le\Hbin(P_e)+P_e\log_2(M-1).
+\]
+Since $X\to Y\to\hat{X}$ is Markov, the data-processing inequality gives
+$H(X\mid Y)\le H(X\mid\hat{X})$, completing the proof.
+\end{proof}
+
+\section{Feder--Merhav: The Region Is Exactly the Lens}
+\label{sec:feder-merhav}
+
+Fano and Hellman--Raviv are each one-sided bounds.  The \textbf{Feder--Merhav}
+result (1994) upgrades them from ``valid bounds'' to ``tight description of
+everything that can happen.''
+
+\begin{definition}[Achievable region]\label{def:achievable}
+\[
+  \widetilde{A}_2
+  = \bigl\{(\varepsilon,H)\in[0,\tfrac12]\times[0,1]
+    : \HbinInv(H)\le\varepsilon\le\tfrac{H}{2}\bigr\}.
+\]
+\end{definition}
+
+The two inequalities defining $\widetilde{A}_2$ are, read one way, the bracket
+of Theorem~1, and read the other way, bounds on the entropy given the error.
+Feder--Merhav's contribution is the converse: every point of $\widetilde{A}_2$
+is actually realised.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{p2_ch5_achievable_lens_v1.pdf}
+\caption{The achievable lens $\widetilde{A}_2$.  Lower (blue) boundary is the convex Fano curve $\varepsilon=\HbinInv(H)$; upper (orange) boundary is the linear Hellman--Raviv line $\varepsilon=H/2$.  Open circles trace the Fano witness family $\Pi^{\mathrm{F}}_\varepsilon$; open squares trace the Hellman--Raviv witness family $\Pi^{\mathrm{HR}}_\alpha$.  The green star is the income partition $(H,\varepsilon^\star)=(0.724,0.250)$; the purple segment marks the maximum vertical bracket width $w^\star\approx 0.1610$ at $e^\star=1/5$.}
+\label{fig:lens}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{p2_ch5_bracket_slice_v1.pdf}
+\caption{The bracket of Theorem~1 is exactly a vertical slice of the lens at the entropy value $H(f\mid\Pi)$.  At $H=0.724$ the slice runs from $\HbinInv(0.724)\approx 0.197$ (Fano endpoint) to $0.362$ (Hellman--Raviv endpoint); the income partition's true error $0.250$ sits inside.}
+\label{fig:bracket-slice}
+\end{figure}
+
+\section{The Witnesses, Explicitly (and the Width Constant)}
+\label{sec:witnesses}
+
+\paragraph{The Fano (lower) boundary witness $\Pi^{\mathrm{F}}_\varepsilon$.}
+Take the trivial partition $\Pi=\{V\}$ with exactly an $\varepsilon$ fraction of
+ones.  Then $\estarPi=\varepsilon$ and $H(f\mid\Pi)=\Hbin(\varepsilon)$; the
+pair sits exactly on the Fano curve.
+
+\paragraph{The Hellman--Raviv (upper) boundary witness
+$\Pi^{\mathrm{HR}}_\alpha$.}
+Split $V$ into two cells, $C_0$ entirely zero and $C_1$ (mass $\alpha$) split
+half-zero and half-one.  Then $H(f\mid\Pi)=\alpha$ and $\estarPi=\alpha/2$; the
+pair $(\alpha/2,\alpha)$ sits exactly on the Hellman--Raviv line $\varepsilon=H/2$.
+
+\paragraph{The width of the lens, and the magic number $1/5$.}
+The vertical gap between the two boundaries at entropy $H$ is
+\[
+  w(H) = \tfrac{H}{2} - \HbinInv(H).
+\]
+To find its maximum, differentiate.  Using
+$\frac{d}{dp}\Hbin(p) = \log_2\frac{1-p}{p}$ and the chain rule for the
+inverse, the stationarity condition $w'(H)=0$ becomes
+$\Hbin'(\varepsilon)=2$ at $\varepsilon=\HbinInv(H)$, giving
+\[
+  \log_2\frac{1-\varepsilon}{\varepsilon}=2
+  \;\Longrightarrow\; \frac{1-\varepsilon}{\varepsilon}=4
+  \;\Longrightarrow\; \varepsilon = \tfrac{1}{5}.
+\]
+Substituting back:
+\[
+  \wstar = \tfrac12\Hbin\!\bigl(\tfrac15\bigr) - \tfrac15
+  \approx \tfrac12(0.7219) - 0.2 = 0.1610,
+\]
+attained at entropy $H^*=\Hbin(1/5)\approx0.7219$.  This is the paper's
+Corollary~2: no matter the partition or the label, the upper and lower estimates
+of the Bayes error never differ by more than about $0.161$, and that worst case
+occurs precisely when the true error is one fifth.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{p2_ch6_width_function_v1.pdf}
+\caption{The bracket width $w(H)=H/2-\HbinInv(H)$ is single-peaked.  $w'(0^+)=1/2>0$ and $w'(1)=-\infty<0$, so the unique stationary point is the saddle $H^\star=\Hbin(1/5)\approx 0.722$ where $w^\star\approx 0.1610$.  The width is \emph{not} monotone in $H$.}
+\label{fig:width-function}
+\end{figure}
+
+\section{The Distinguish: Fano versus Hellman--Raviv}
+\label{sec:distinguish}
+
+\textbf{Hellman--Raviv is an upper bound on the error}: a specific, trivial
+predictor---the per-cell majority vote---already drives the error down to at most
+$\tfrac12 H(f\mid\Pi)$.  It is a \emph{constructive, achievability} statement,
+proved by a pointwise scalar inequality summed over cells.
+
+\textbf{Fano is a lower bound on the error}: no predictor, however much data or
+compute it consumes, can push the error below $\HbinInv(H(f\mid\Pi))$.  It is an
+\emph{impossibility, converse} statement, proved by Jensen (binary case) or by
+data processing on the error indicator (general case).
+
+They face in opposite directions, and together they pin the error into the band
+of width at most $\wstar\approx0.161$.
+
+\paragraph{An instructive wrong turn.}
+It is tempting to get Hellman--Raviv by data processing on the error indicator.
+The attempt yields $\varepsilon\le1-2^{-H(X\mid Y)}$, which is a valid upper
+bound---the conditional echo of the prior identity---but it is strictly
+\emph{weaker} than Hellman--Raviv on the whole range $H\in(0,1)$.  Opposite-
+direction bounds demand opposite-direction tools.
+
+\section{Assembling Theorem~1, and the Income Problem End-to-End}
+\label{sec:theorem1-assembly}
+
+\begin{theorem}[Two-sided bracket (Theorem~1)]\label{thm:theorem1}
+For every finite partition $\Pi$ of a finite set and every binary label $f$,
+\[
+  \HbinInv\bigl(H(f\mid\Pi)\bigr)
+  \;\le\; \estarPi
+  \;\le\; \tfrac12 H(f\mid\Pi).
+\]
+\end{theorem}
+
+\paragraph{The income problem, all the way through.}
+From Chapter~\ref{ch:entropy} the education partition gives
+$H(f\mid\Pi)\approx0.724$.  Since $\Hbin(0.201)\approx0.724$, the bracket
+predicts
+\[
+  0.201 \;\le\; \estarPi \;\le\; 0.362.
+\]
+The true Bayes error:
+\[
+  \estarPi = 0.36(0.111) + 0.35(0.200) + 0.29(0.483)
+  \approx 0.040 + 0.070 + 0.140 = 0.250.
+\]
+The true error $0.250$ lands inside the predicted band $[0.201,0.362]$, exactly
+as Theorem~1 guarantees.  A pedagogically lucky accident: this partition's
+entropy $0.724$ is essentially the worst-case entropy $H^*\approx0.7219$, so
+the band width here, $0.362-0.201=0.161$, is essentially the maximal slack
+$\wstar$---the income example happens to sit almost exactly at the widest point
+of the lens.
+
+\sectionrule
+
+% ============================================================
+\chapter{Reading List to Cement Part~2}
+\label{ch:reading}
+
+Three readings consolidate Part~2, each playing a distinct role.
+
+\textbf{Cover and Thomas}, \textit{Elements of Information Theory}, Chapter~2
+is the canonical treatment of entropy, conditional entropy, mutual information,
+the chain rule, and Jensen's inequality.  Its Chapter~17 develops the
+inequalities among information measures that put the Rényi family in context.
+
+The repository's \texttt{fano-inequality.md} contains the full Han--Verdú
+development of Fano in its divergence form.  Read it once you can reproduce the
+indicator proof of Section~\ref{sec:fano} unaided.
+
+The repository's \texttt{feder.md} contains the Feder--Merhav characterisation
+of the achievable entropy--error region.  Read it to understand
+Section~\ref{sec:feder-merhav} from the source, and in particular to see the
+piecewise-extremal distribution $p_{\min}(\pi)$ constructed in full generality.
+
+\sectionrule
+
+% ============================================================
+\section*{Part~2 Exit Tests}
+\label{sec:exit-tests-2}
+
+\begin{exercise}[Entropies]
+Take $p=(0.5,0.3,0.2)$.  Compute $H$, $R_2$, $R_\infty$, $R_0$, and verify
+$R_0\ge H\ge R_2\ge R_\infty$.  State the prior Bayes error and confirm it
+equals $1-2^{-R_\infty}$.
+\end{exercise}
+
+\begin{exercise}[Hellman--Raviv]
+Reproduce the proof of Lemma~\ref{lem:scalar-hr} from memory, identifying
+exactly where strict concavity is used and listing the three values of $p$ at
+which equality holds.  Then, in at most ten lines, lift it to the conditional
+bound $\estarPi\le\tfrac12 H(f\mid\Pi)$.
+\end{exercise}
+
+\begin{exercise}[Fano]
+State the data-processing inequality and prove it from the chain rule.  Then,
+using the error indicator $E=\mathbf{1}\{\hat{X}\ne X\}$, prove the classical
+Fano inequality $H(X\mid Y)\le\Hbin(P_e)+P_e\log_2(M-1)$, and specialise it to
+$M=2$ to recover the lower half of the bracket.
+\end{exercise}
+
+\begin{exercise}[Synthesis]
+A partition has three cells with masses $q=(0.5,0.3,0.2)$ and positive fractions
+$P_C=(0.1,0.5,0.9)$.  Compute $H(f\mid\Pi)$ and $\estarPi$ directly, write down
+the Fano floor and the Hellman--Raviv ceiling, confirm the floor is below the
+true error which is below the ceiling, and state how far the realised pair sits
+from the worst-case-slack entropy $H^*\approx0.722$.
+\end{exercise}
+
+\sectionrule
+
+% ============================================================
+\section*{Summary Table — Part~2 Formulae and Their Roles}
+
+\begin{longtable}{@{}p{3.4cm}p{6.6cm}p{4.5cm}@{}}
+\toprule
+\textbf{Object} & \textbf{Definition} & \textbf{Role in the paper} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Shannon entropy &
+  $H(X)=-\sum_x p(x)\log_2 p(x)$ &
+  Average within-cell uncertainty (computable, monotone) \\[4pt]
+Binary entropy &
+  $\Hbin(p)=-p\log_2 p-(1-p)\log_2(1-p)$ &
+  Per-cell entropy term; concave, symmetric \\[4pt]
+Inverse binary entropy &
+  $\HbinInv:[0,1]\to[0,\tfrac12]$ &
+  Convex; defines the Fano floor \\[4pt]
+Conditional entropy &
+  $H(f\mid\Pi)=\sum_C q_C\Hbin(P_C)$ &
+  The single functional the bracket uses \\[4pt]
+Mutual information &
+  $I(X;Y)=H(X)-H(X\mid Y)$ &
+  CART information gain; refinement value \\[4pt]
+Min-entropy &
+  $R_\infty=-\log_2\max_x p(x)$ &
+  Encodes Bayes error: $\varepsilon=1-2^{-R_\infty}$ \\[4pt]
+Hellman--Raviv &
+  $\estarPi\le\tfrac12 H(f\mid\Pi)$ &
+  Upper bound; achievability via plug-in \\[4pt]
+Fano (binary) &
+  $\estarPi\ge\HbinInv(H(f\mid\Pi))$ &
+  Lower bound; impossibility/converse \\[4pt]
+Universal slack &
+  $\wstar=\tfrac12\Hbin(\tfrac15)-\tfrac15\approx0.161$ &
+  Worst-case width of the bracket, at $\varepsilon=1/5$ \\[4pt]
+Achievable region &
+  $\widetilde{A}_2=\{(\varepsilon,H):\HbinInv(H)\le\varepsilon\le H/2\}$ &
+  Feder--Merhav: the bracket is exactly tight \\
+\end{longtable}

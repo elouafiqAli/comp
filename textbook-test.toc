@@ -1,0 +1,110 @@
+\contentsline {part}{I\hspace {1em}Probability Without Measure Theory}{1}{part.1}%
+\contentsline {chapter}{\numberline {1}Random Variables, Distributions, and Statistics}{5}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Why We Stay Finite, and Why That Costs Us Nothing}{5}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Discrete Random Variables and Their Distributions}{5}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Marginal and Conditional Distributions}{6}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Statistics and the Partitions They Induce}{8}{section.1.4}%
+\contentsline {section}{\numberline {1.5}The Exit Test, Worked in Full}{10}{section.1.5}%
+\contentsline {chapter}{\numberline {2}Expectation, Conditioning, and the Tower Rule}{11}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Expectation and Its Linearity}{11}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Conditional Expectation, as a Number and as a Random Variable}{11}{section.2.2}%
+\contentsline {section}{\numberline {2.3}The Law of Total Expectation}{12}{section.2.3}%
+\contentsline {section}{\numberline {2.4}The Tower Property for Statistics}{12}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Why Coarsening Costs You: Conditioning on $Y$ versus on $T(Y)$}{12}{section.2.5}%
+\contentsline {chapter}{\numberline {3}Jensen, Hoeffding, Bootstrap, and Bonferroni}{15}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Jensen's Inequality}{15}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Hoeffding's Inequality}{15}{section.3.2}%
+\contentsline {section}{\numberline {3.3}The Bootstrap Percentile Interval}{16}{section.3.3}%
+\contentsline {section}{\numberline {3.4}The Bonferroni / Union Bound}{17}{section.3.4}%
+\contentsline {part}{II\hspace {1em}Information Theory You Actually Use}{19}{part.2}%
+\contentsline {chapter}{\numberline {4}Entropies}{23}{chapter.4}%
+\contentsline {section}{\numberline {4.1}The One Question Entropy Answers}{23}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Shannon Entropy}{23}{section.4.2}%
+\contentsline {paragraph}{Worked computation (the die).}{23}{section*.4}%
+\contentsline {paragraph}{Worked computation (the income label).}{24}{section*.5}%
+\contentsline {section}{\numberline {4.3}Binary Entropy and Its Inverse}{24}{section.4.3}%
+\contentsline {section}{\numberline {4.4}Conditional Entropy}{24}{section.4.4}%
+\contentsline {paragraph}{The identity that connects this chapter to the paper.}{25}{section*.6}%
+\contentsline {paragraph}{Worked computation (income, education partition).}{25}{section*.7}%
+\contentsline {section}{\numberline {4.5}Mutual Information}{26}{section.4.5}%
+\contentsline {paragraph}{Worked computation (income).}{26}{section*.8}%
+\contentsline {section}{\numberline {4.6}The Chain Rule for Entropy}{26}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Rényi Entropies and the Min-Entropy}{27}{section.4.7}%
+\contentsline {paragraph}{Worked computation.}{27}{section*.9}%
+\contentsline {section}{\numberline {4.8}Shannon vs Min-Entropy vs Collision, and Why the Paper Uses Both}{27}{section.4.8}%
+\contentsline {paragraph}{The Bayes-error identity.}{27}{section*.10}%
+\contentsline {paragraph}{The apparent puzzle, and its resolution.}{27}{section*.11}%
+\contentsline {chapter}{\numberline {5}The Three Classical Inequalities}{29}{chapter.5}%
+\contentsline {section}{\numberline {5.1}The Sandwich, in One Picture}{29}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Hellman--Raviv: The Upper Boundary}{29}{section.5.2}%
+\contentsline {paragraph}{Worked check (income partition).}{30}{section*.12}%
+\contentsline {section}{\numberline {5.3}Fano: The Lower Boundary}{30}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Feder--Merhav: The Region Is Exactly the Lens}{31}{section.5.4}%
+\contentsline {section}{\numberline {5.5}The Witnesses, Explicitly (and the Width Constant)}{31}{section.5.5}%
+\contentsline {paragraph}{The Fano (lower) boundary witness $\Pi ^{\mathrm {F}}_\varepsilon $.}{31}{section*.13}%
+\contentsline {paragraph}{The Hellman--Raviv (upper) boundary witness $\Pi ^{\mathrm {HR}}_\alpha $.}{31}{section*.14}%
+\contentsline {paragraph}{The width of the lens, and the magic number $1/5$.}{31}{section*.15}%
+\contentsline {section}{\numberline {5.6}The Distinguish: Fano versus Hellman--Raviv}{34}{section.5.6}%
+\contentsline {paragraph}{An instructive wrong turn.}{34}{section*.16}%
+\contentsline {section}{\numberline {5.7}Assembling Theorem~1, and the Income Problem End-to-End}{35}{section.5.7}%
+\contentsline {paragraph}{The income problem, all the way through.}{35}{section*.17}%
+\contentsline {chapter}{\numberline {6}Reading List to Cement Part~2}{37}{chapter.6}%
+\contentsline {part}{III\hspace {1em}The Paper's Core Construction and Its Reproduction}{39}{part.3}%
+\contentsline {chapter}{\numberline {7}Setup Vocabulary}{43}{chapter.7}%
+\contentsline {section}{\numberline {7.1}The Triple, and the Three Scalars Built From It}{43}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Prior versus Conditional Bayes Risk}{43}{section.7.2}%
+\contentsline {section}{\numberline {7.3}The Achievable Region versus the Bracket}{45}{section.7.3}%
+\contentsline {chapter}{\numberline {8}Theorem~1, Proved Two Ways}{47}{chapter.8}%
+\contentsline {section}{\numberline {8.1}The Statement and the Primal Proof}{47}{section.8.1}%
+\contentsline {section}{\numberline {8.2}The Jaynes Dual of the Upper Bound}{47}{section.8.2}%
+\contentsline {chapter}{\numberline {9}Sharpness and the Limits of Improvement}{49}{chapter.9}%
+\contentsline {section}{\numberline {9.1}The Non-Improvement Theorem}{49}{section.9.1}%
+\contentsline {section}{\numberline {9.2}The Witnesses Are the Proof}{49}{section.9.2}%
+\contentsline {section}{\numberline {9.3}Two Instructive Wrong Turns}{49}{section.9.3}%
+\contentsline {paragraph}{Wrong turn~1: tighten the upper envelope with collision entropy.}{49}{section*.20}%
+\contentsline {paragraph}{Wrong turn~2: assume a uniform prior and conclude the bracket tightens.}{50}{section*.21}%
+\contentsline {chapter}{\numberline {10}Refinement Monotonicity, Done Correctly}{51}{chapter.10}%
+\contentsline {section}{\numberline {10.1}What Is True: The Two Scalars Decrease}{51}{section.10.1}%
+\contentsline {section}{\numberline {10.2}What Is \emph {Not} True: The Bracket Does Not Nest, and Its Width Is Not Monotone}{52}{section.10.2}%
+\contentsline {section}{\numberline {10.3}An Explicit Counterexample You Can Check by Hand}{53}{section.10.3}%
+\contentsline {section}{\numberline {10.4}The Distinction to Carry Forward, and the Fix}{53}{section.10.4}%
+\contentsline {chapter}{\numberline {11}From Empirical to Population: The Finite-Sample Bracket}{55}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Per-Cell Hoeffding, Then a Union Bound}{55}{section.11.1}%
+\contentsline {section}{\numberline {11.2}A Constant Partially Unverified Against This Twin}{55}{section.11.2}%
+\contentsline {section}{\numberline {11.3}The Failure Regimes, Reported Honestly}{56}{section.11.3}%
+\contentsline {chapter}{\numberline {12}Aggregator Constants for Message-Passing Networks}{57}{chapter.12}%
+\contentsline {section}{\numberline {12.1}Three Aggregators, Three Operator Norms}{57}{section.12.1}%
+\contentsline {section}{\numberline {12.2}Honest Looseness, Not a Bug}{57}{section.12.2}%
+\contentsline {chapter}{Parts~4--9: From Proofs to Reproduction}{59}{chapter*.22}%
+\contentsline {part}{IV\hspace {1em}The Empirical Experiments}{63}{part.4}%
+\contentsline {chapter}{\numberline {13}The Epistemics of These Experiments}{67}{chapter.13}%
+\contentsline {section}{\numberline {13.1}Three Kinds of Experiment}{67}{section.13.1}%
+\contentsline {paragraph}{Identity checks.}{67}{section*.31}%
+\contentsline {paragraph}{Genuine evidence.}{67}{section*.32}%
+\contentsline {paragraph}{Failure-mode demonstrations.}{67}{section*.33}%
+\contentsline {section}{\numberline {13.2}The Prediction-First Discipline}{67}{section.13.2}%
+\contentsline {section}{\numberline {13.3}The Synthetic Verifier versus the Real-Data Experiment}{68}{section.13.3}%
+\contentsline {chapter}{\numberline {14}Concentration and the Bootstrap (E7 and Proposition~7)}{69}{chapter.14}%
+\contentsline {section}{\numberline {14.1}What Is Being Estimated, and Why It Fluctuates}{69}{section.14.1}%
+\contentsline {section}{\numberline {14.2}The Hoeffding Bound, and the $4m$ Budget Reconciled}{69}{section.14.2}%
+\contentsline {section}{\numberline {14.3}The Proved Constant, and the $\eta \to 0$ Degeneracy}{70}{section.14.3}%
+\contentsline {section}{\numberline {14.4}Coverage, and Why Over-Coverage Is Expected}{70}{section.14.4}%
+\contentsline {section}{\numberline {14.5}The Rate, and the Chebyshev Counterfactual}{70}{section.14.5}%
+\contentsline {chapter}{\numberline {15}Rank Correlation and the NAS Pre-Filter (E6-NAS)}{71}{chapter.15}%
+\contentsline {section}{\numberline {15.1}Kendall's $\tau $, From Scratch}{71}{section.15.1}%
+\contentsline {section}{\numberline {15.2}Why Rank Correlation Rather Than Pearson}{71}{section.15.2}%
+\contentsline {section}{\numberline {15.3}The $p$-Value and the Confidence Interval}{71}{section.15.3}%
+\contentsline {section}{\numberline {15.4}The Control That Does the Work: Parameter Count Anti-Ranks}{72}{section.15.4}%
+\contentsline {section}{\numberline {15.5}Pre-Registered Gates, and an Honestly Failed One}{72}{section.15.5}%
+\contentsline {section}{\numberline {15.6}The Small-$n$ Failure, Tied Back to the Theorem}{72}{section.15.6}%
+\contentsline {chapter}{\numberline {16}The Falsification Protocol (EK)}{73}{chapter.16}%
+\contentsline {section}{\numberline {16.1}The Ternary Verdict}{73}{section.16.1}%
+\contentsline {section}{\numberline {16.2}One-Sided Soundness, and Why Tolerance Is Fixed First}{73}{section.16.2}%
+\contentsline {section}{\numberline {16.3}The Inconclusive Band Is the Slack, and Cannot Be Shrunk for Free}{73}{section.16.3}%
+\contentsline {chapter}{\numberline {17}The Risk Decomposition and Matched-Budget Discipline}{75}{chapter.17}%
+\contentsline {section}{\numberline {17.1}The Three-Term Identity}{75}{section.17.1}%
+\contentsline {section}{\numberline {17.2}The Matched-Budget Constraint, and Why It Is Necessary}{75}{section.17.2}%
+\contentsline {section}{\numberline {17.3}The Resolution Condition, a Second Necessary Constraint}{76}{section.17.3}%
+\contentsline {section}{\numberline {17.4}Reporting Variance: Mean $\pm $ Std Over Seeds, and the First-Seed Rule}{76}{section.17.4}%
+\contentsline {chapter}{\numberline {18}The Necessity of the Constraints, Consolidated}{77}{chapter.18}%
+\contentsline {chapter}{\numberline {19}A Protocol for Your Own Experiments}{79}{chapter.19}%

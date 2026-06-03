@@ -1,0 +1,15 @@
+digraph hasse {
+	fontname=Helvetica fontsize=12 label="Hasse diagram of poset  S=(U, <=_S)
+Edges = cover relations (used as node labels for directed link prediction)" labelloc=t nodesep=0.5 rankdir=BT ranksep=0.8
+	node [fillcolor="#56B4E9" fixedsize=true fontname=Helvetica fontsize=12 shape=circle style=filled width=0.5]
+	a
+	b
+	c
+	d
+	e
+	a -> c [arrowsize=0.7 color="#333333" penwidth=1.6]
+	a -> d [arrowsize=0.7 color="#333333" penwidth=1.6]
+	b -> d [arrowsize=0.7 color="#333333" penwidth=1.6]
+	c -> e [arrowsize=0.7 color="#333333" penwidth=1.6]
+	d -> e [arrowsize=0.7 color="#333333" penwidth=1.6]
+}

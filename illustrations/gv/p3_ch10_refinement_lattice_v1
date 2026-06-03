@@ -1,0 +1,17 @@
+digraph refinement_lattice {
+	fontname=Helvetica fontsize=12 label="Refinement lattice  (Pi' < Pi iff every cell of Pi' lies inside one cell of Pi)
+Each node annotated with  (H(f|Pi), eps*_Pi)" labelloc=t nodesep=0.5 rankdir=BT ranksep=0.9
+	node [fontname=Helvetica fontsize=10 penwidth=1.4 shape=box style="rounded,filled"]
+	PI0 [label=<<b>constant
+{V}</b><br/><font point-size='9'>H(f|Pi)=1.000  bits<br/>eps*_Pi=0.500</font>> fillcolor="#56B4E930"]
+	PIa [label=<<b>parity
+{even, odd}</b><br/><font point-size='9'>H(f|Pi)=0.918  bits<br/>eps*_Pi=0.333</font>> fillcolor="#E69F0030"]
+	PIb [label=<<b>education
+{C1, C2, C3}</b><br/><font point-size='9'>H(f|Pi)=0.874  bits<br/>eps*_Pi=0.333</font>> fillcolor="#F0E44230"]
+	PIc [label=<<b>deeper
+{B0..B5}</b><br/><font point-size='9'>H(f|Pi)=0.333  bits<br/>eps*_Pi=0.167</font>> fillcolor="#009E7330"]
+	PI0 -> PIa [label="H: 1.00 → 0.92\neps*: 0.50 → 0.33" color="#555555" fontcolor="#555555" fontsize=8]
+	PI0 -> PIb [label="H: 1.00 → 0.87\neps*: 0.50 → 0.33" color="#555555" fontcolor="#555555" fontsize=8]
+	PIa -> PIc [label="H: 0.92 → 0.33\neps*: 0.33 → 0.17" color="#555555" fontcolor="#555555" fontsize=8]
+	PIb -> PIc [label="H: 0.87 → 0.33\neps*: 0.33 → 0.17" color="#555555" fontcolor="#555555" fontsize=8]
+}

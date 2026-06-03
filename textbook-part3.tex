@@ -1,0 +1,603 @@
+% ============================================================
+%  Part 3 — The Paper's Core Construction and Its Reproduction
+%  Chapters 7–12, plus Parts 4–9 as a Guided Reproduction Manual
+% ============================================================
+
+\begin{tcolorbox}[prelude]
+This part covers Macro-tasks 3.1--3.5 in full textbook depth (Chapters~7--12,
+continuing the numbering from Parts~1 and~2), then walks Parts~4--9 of the
+Companion Reader as a guided reproduction manual.  Two passages carry the results
+of an adversarial audit: Chapter~10 corrects a monotonicity claim that appears in
+mutually contradictory forms in both the Companion Reader and the paper's
+Proposition~4.5, and Chapter~11 flags one constant that could not be verified
+against this markdown twin but is subsequently resolved in Part~5
+(Section~\ref{sec:e7-budget}).
+\end{tcolorbox}
+
+% ============================================================
+\chapter{Setup Vocabulary}
+\label{ch:setup}
+
+\section{The Triple, and the Three Scalars Built From It}
+\label{sec:triple}
+
+The data of the problem is a triple $(V,\Pi,f)$: a finite set $V$ with
+$|V|=n$, a partition $\Pi=\{C_1,\ldots,C_m\}$ of $V$ into nonempty cells, and a
+binary label $f:V\to\{0,1\}$.  Putting the uniform measure on $V$, each cell
+carries a \textbf{mass} $q_C=|C|/n$, a \textbf{positive fraction}
+$P_C=|C|^{-1}\sum_{v\in C}f(v)$, and a \textbf{per-cell Bayes error}
+$e_C=\min(P_C,1-P_C)\in[0,\tfrac12]$.
+
+Three scalars are assembled from these.  The \textbf{partition Bayes error} is
+\[
+  \estarPi
+  = \min_{g:\Pi\to\{0,1\}}\Pr[g(C(v))\ne f(v)]
+  = \sum_C q_C\,e_C,
+\]
+attained by the plug-in majority rule
+$\hat{h}_\Pi(v)=\mathbf{1}\{P_{C(v)}\ge\tfrac12\}$.  The
+\textbf{partition-conditional entropy}, in bits, is
+\[
+  H(f\mid\Pi) = \sum_C q_C\,\Hbin(P_C) = \sum_C q_C\,\Hbin(e_C),
+\]
+the two forms identical by the symmetry of $\Hbin$.  The third object, the
+\textbf{error vector} $\{e_C\}_C$, is the granular list of per-cell errors the
+bracket operates on before they are collapsed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{p3_ch7_triple_networkx_v1.pdf}
+\caption{The triple $(V,\Pi,f)$ visualised on a 12-vertex universe.  Three colour-coded cells of mass $q_C=4/12$ each carry posteriors $P_C\in\{0.25,0.50,0.75\}$.  Circles encode $f(v)=0$ and squares encode $f(v)=1$; the per-cell positive fraction is read off by counting squares in each cell.}
+\label{fig:triple}
+\end{figure}
+
+\section{Prior versus Conditional Bayes Risk}
+\label{sec:prior-vs-cond}
+
+The \textbf{prior} Bayes risk $\varepsilon_X$ is the error of guessing the label
+with no side information---the one-cell partition $\Pi=\{V\}$, with
+$\varepsilon_X=\min(P_C,1-P_C)=1-2^{-R_\infty}$.  The \textbf{conditional} risk
+$\varepsilon_{X\mid T}=\estarPi$ is the error once the cell $T(v)$ is
+revealed.  Refining from the trivial partition to a finer $\Pi$ can only lower
+the risk; the gap $\varepsilon_X-\estarPi$ measures how much the statistic $T$
+buys.
+
+On the income problem, the prior risk is $\min(0.26,0.74)=0.26$, while
+conditioning on the education partition brings it down to $\estarPi=0.250$---
+education is a weak statistic here, worth only six thousandths of error.
+
+\section{The Achievable Region versus the Bracket}
+\label{sec:region-vs-bracket}
+
+The \textbf{bracket} is an algebraic pair of bounds on a single number: the
+statement $\HbinInv(H)\le\estarPi\le H/2$ for the particular $H=H(f\mid\Pi)$ in
+front of you.  The \textbf{achievable region} $\widetilde{A}_2$ is a geometric
+object in the plane (Definition~\ref{def:achievable})---the lens-shaped
+collection of all pairs $(\estarPi,H(f\mid\Pi))$ some honest partition-and-label
+can produce.  The bracket is one horizontal slice through this region at a fixed
+$H$; the region is the union of all such slices.
+
+\sectionrule
+
+% ============================================================
+\chapter{Theorem~1, Proved Two Ways}
+\label{ch:theorem1}
+
+\section{The Statement and the Primal Proof}
+\label{sec:primal}
+
+Theorem~\ref{thm:theorem1} is restated here for reference.  The \textbf{primal}
+proof (already given in Chapter~\ref{ch:inequalities}) is: for the upper bound,
+apply the scalar inequality $e_C\le\tfrac12\Hbin(P_C)$ in each cell and sum with
+the weights $q_C$; for the lower bound, write $H(f\mid\Pi)=\sum_C q_C\Hbin(e_C)$,
+apply Jensen for the concave $\Hbin$ to get $H(f\mid\Pi)\le\Hbin(\estarPi)$,
+and invert on the increasing branch.
+
+\section{The Jaynes Dual of the Upper Bound}
+\label{sec:jaynes-dual}
+
+The second derivation answers: ``What is the worst Bayes error consistent with a
+given entropy $H$?''  Model a partition as a probability distribution over
+error-values: weights $q_C$ and atom locations $e_C\in[0,\tfrac12]$.  Seek
+\[
+  \sup \;\sum_C q_C e_C
+  \quad\text{s.t.}\quad
+  \sum_C q_C\Hbin(e_C)=H,\;\;\sum_C q_C=1.
+\]
+Introduce a multiplier $\mu$ for the entropy constraint and $\lambda$ for
+normalisation.  For fixed $\mu$, maximising over the configuration amounts to
+maximising the pointwise function
+$\varphi_\mu(e) = e - \mu\Hbin(e)$ at each atom.  Since $\varphi_\mu$ is
+\textbf{convex} (a linear term minus $\mu$ times the concave $\Hbin$), a convex
+function on an interval attains its maximum at an endpoint.  The endpoints give
+$\varphi_\mu(0)=0$ and $\varphi_\mu(\tfrac12)=\tfrac12-\mu$, so the maximiser
+sits at $e=\tfrac12$ when $\mu\le\tfrac12$ and at $e=0$ otherwise.
+
+The saddle is at the \textbf{shadow price} $\mu^*=\tfrac12$, where both
+endpoints tie; the entropy constraint then selects the mixture putting mass $H$
+at $e=\tfrac12$ and mass $1-H$ at $e=0$.  Evaluating, the maximal error is
+$\tfrac12\cdot H=H/2$, with $\mu^*=\partial(\text{max error})/\partial H=\tfrac12$
+---the price of one bit of entropy is exactly half a unit of error.
+
+There is a reward for doing this dual carefully: the interior stationary point of
+$\varphi_\mu$ at $\mu^*=\tfrac12$ satisfies $\Hbin'(e)=2$, i.e.\
+$\log_2\frac{1-e}{e}=2$, i.e.\ $e=1/5$.  This is the same fixed point
+$e=(H'_{\mathrm{bin}})^{-1}(2)=1/5$ that the width calculus of Corollary~2
+finds as the slack-maximiser---the Fano and Hellman--Raviv envelopes are farthest
+apart in $\varepsilon$ exactly at the entropy $H^*=\Hbin(1/5)\approx0.7219$.
+
+\sectionrule
+
+% ============================================================
+\chapter{Sharpness and the Limits of Improvement}
+\label{ch:sharpness}
+
+\section{The Non-Improvement Theorem}
+\label{sec:non-improvement}
+
+\begin{proposition}[Non-improvement, Proposition~5]\label{prop:non-improvement}
+No constant smaller than $\tfrac12$ works in the upper bound: for every
+$c<\tfrac12$ there is a partition and label with $\estarPi>c\,H(f\mid\Pi)$.  No
+function $\psi$ dipping below the Fano curve $\HbinInv$ on any open interval can
+serve as a valid lower bound.
+\end{proposition}
+
+Both parts are proved by \emph{exhibiting witnesses}, which is why the witness
+families are the heart of the matter.
+
+\section{The Witnesses Are the Proof}
+\label{sec:witnesses-sharpness}
+
+The \textbf{Fano family} $\Pi^{\mathrm{F}}_\varepsilon$ is the single-cell
+partition with an $\varepsilon$ fraction of ones; it lands exactly on the lower
+boundary $(\varepsilon,\Hbin(\varepsilon))$ and certifies the Fano floor is
+attained.  The \textbf{Hellman--Raviv family} $\Pi^{\mathrm{HR}}_\alpha$ is the
+two-cell partition with one pure cell and one fair-coin cell of mass $\alpha$; it
+lands exactly on the upper boundary $(\alpha/2,\alpha)$ and certifies the
+coefficient $\tfrac12$ is attained.
+
+The discipline the Companion Reader drills: any proposed sharpening must be
+tested against these two families before it is announced, because most
+``improvements'' die against one of them.
+
+\section{Two Instructive Wrong Turns}
+\label{sec:wrong-turns}
+
+\paragraph{Wrong turn~1: tighten the upper envelope with collision entropy.}
+Since $R_2\le H$, replacing $\Hbin$ by a collision-entropy surrogate makes the
+bound \emph{look} smaller and hence tighter.  The test against
+$\Pi^{\mathrm{HR}}_\alpha$ kills it---on that family the would-be
+collision-entropy envelope drops below the true error $\alpha/2$, so it is not a
+valid upper bound at all.
+
+\paragraph{Wrong turn~2: assume a uniform prior and conclude the bracket
+tightens.}
+It genuinely does tighten under uniformity---the prior-aware sharpening of the
+Han--Verdú direction---but the improvement evaporates the instant the prior is
+perturbed away from uniform.  The non-improvement theorem is a prior-free claim,
+and prior-free and prior-aware are different games.
+
+\sectionrule
+
+% ============================================================
+\chapter{Refinement Monotonicity, Done Correctly}
+\label{ch:refinement}
+
+\begin{tcolorbox}[audit, title={Adversarial Audit: Chapter~10}]
+This chapter corrects a monotonicity claim that appears, in mutually
+contradictory forms, in both the Companion Reader and the paper's
+Proposition~4.5.  Where the source is corrected, it is marked plainly.
+\end{tcolorbox}
+
+\section{What Is True: The Two Scalars Decrease}
+\label{sec:refinement-true}
+
+Say $\Pi'$ \textbf{refines} $\Pi$, written $\Pi'\preceq\Pi$, if every cell of
+$\Pi'$ sits inside some cell of $\Pi$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.65\linewidth]{p3_ch10_refinement_lattice_v1.png}
+\caption{The refinement lattice on a 4-element ground set, drawn as a Hasse diagram.  The trivial partition $\{V\}$ sits at the top, the discrete partition at the bottom, and the edges encode the cover relation $\Pi'\preceq\Pi$.  Proposition~\ref{prop:refinement} says both $H(f\mid\cdot)$ and $\estarPi$ are weakly monotone as one walks downward in this lattice.}
+\label{fig:refinement-lattice}
+\end{figure}
+
+\begin{proposition}[Refinement monotonicity, Proposition~4]\label{prop:refinement}
+Refinement weakly lowers both the conditional entropy and the Bayes error:
+\[
+  H(f\mid\Pi') \le H(f\mid\Pi), \qquad \estarPi[\Pi'] \le \estarPi[\Pi].
+\]
+\end{proposition}
+
+\begin{proof}
+Fix a cell $C\in\Pi$ and write it as $C=\bigsqcup_j C'_j$ of $\Pi'$-cells with
+masses $q_{C'_j}$ summing to $q_C$.  The parent's positive fraction is the
+mass-weighted average of the children's,
+$P_C=\sum_j (q_{C'_j}/q_C)P_{C'_j}$---the tower property in disguise.
+Concavity of $\Hbin$ then gives, by Jensen on those child weights,
+\[
+  \sum_j q_{C'_j}\Hbin(P_{C'_j}) \le q_C\Hbin(P_C);
+\]
+summing over all parent cells yields the entropy claim.  The error claim is
+identical with $p\mapsto\min(p,1-p)$ in place of $\Hbin$.
+\end{proof}
+
+\section{What Is \emph{Not} True: The Bracket Does Not Nest, and Its Width Is
+Not Monotone}
+\label{sec:refinement-false}
+
+\begin{tcolorbox}[audit, title={Correction of Proposition~4.5 and Companion Reader Bonus~9.3}]
+The Companion Reader's Macro-task~3.4 states that the refined bracket is
+\emph{contained in} the coarse one, while its Bonus~9.3 states that the refined
+bracket \emph{contains} the coarse one; the paper's Proposition~4.5 separately
+asserts the bracket \emph{width} is ``monotonically non-increasing'' along a
+refinement chain.  None of these holds in general.
+\end{tcolorbox}
+
+The bracket for a partition is the interval
+$B(\Pi)=\bigl[\HbinInv(H),\tfrac{H}{2}\bigr]$ with $H=H(f\mid\Pi)$, and
+\textbf{both} endpoints are increasing functions of $H$.  Since refinement lowers
+$H$, both endpoints move \emph{left together}.  So if $B(\Pi)=[a,b]$ and
+$B(\Pi')=[a',b']$ with $H'\le H$, then $a'\le a$ and $b'\le b$: the refined
+interval lies to the left, and neither contains the other.
+
+The \textbf{width function}
+$w(H) = \tfrac{H}{2} - \HbinInv(H)$
+is \textbf{single-peaked}, not monotone.  Differentiating,
+\[
+  w'(H) = \tfrac12 - \frac{1}{\Hbin'(\HbinInv(H))},
+\]
+which runs from $w'(0^+)=+\tfrac12>0$ to $w'(1)=-\infty<0$, crossing zero
+exactly once at $H^*=\Hbin(1/5)\approx0.722$.  So $w$ rises on $[0,H^*]$ and
+falls on $[H^*,1]$.  A refinement chain whose entropy starts above $H^*$ and
+decreases toward $0$ therefore sees its width \emph{increase} as $H$ falls
+toward $H^*$, peaking at $\wstar$, before it finally decreases.
+
+\section{An Explicit Counterexample You Can Check by Hand}
+\label{sec:counterexample}
+
+Take $V$ with twenty points carrying six ones.  The one-cell partition $\Pi=\{V\}$
+has positive fraction $P=0.3$, so $H(f\mid\Pi)=\Hbin(0.3)=0.881$, bracket
+$[0.300, 0.4405]$, width $0.1405$, and Bayes error $0.300$.
+
+Refine into two cells of ten, $A$ holding four ones ($P_A=0.4$) and $B$ holding
+two ($P_B=0.2$):
+\[
+  H(f\mid\Pi') = \tfrac12\Hbin(0.4) + \tfrac12\Hbin(0.2)
+  = \tfrac12(0.971) + \tfrac12(0.722) = 0.846 < 0.881.
+\]
+The refined bracket is $[0.272, 0.4232]$, of width $0.1512$---\textbf{wider}
+than the coarse $0.1405$---and the Bayes error is
+$\estarPi[\Pi'] = \tfrac12(0.4) + \tfrac12(0.2) = 0.300$, unchanged.
+
+So this single refinement step \emph{lowered the entropy}, \emph{widened the
+bracket}, and \emph{left the true error fixed}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\linewidth]{p2_ch10_refinement_widens_v1.pdf}
+\caption{The counterexample plotted on the bracket-width curve $w(H)$.  Coarse partition $\Pi$ at $(H,w)=(0.881,0.1405)$; refined partition $\Pi'$ at $(0.846,0.1512)$.  Refinement moves to the left, but because both points lie above the peak $H^\star\approx 0.722$, leftward motion \emph{increases} $w$.}
+\label{fig:refinement-widens}
+\end{figure}
+
+\section{The Distinction to Carry Forward, and the Fix}
+\label{sec:refinement-fix}
+
+The robust, provable facts are exactly two: the entropy $H(f\mid\Pi)$ and the
+Bayes error $\estarPi$ each decrease weakly under refinement, and $\estarPi$
+remains inside its bracket at every step.  What is \emph{not} a monotone object
+is the bracket interval itself, nor its width, nor either endpoint.
+
+The paper's Proposition~4.5 is salvageable in a restricted form: its
+width-monotonicity claim does hold on the tail where $H(f\mid\Pi_\ell)\le
+H^*\approx0.722$, and its conclusion that the width tends to zero as the
+partition approaches discreteness is correct, since at the discrete partition
+$H=0$ and the lens has pinched shut.
+
+\sectionrule
+
+% ============================================================
+\chapter{From Empirical to Population: The Finite-Sample Bracket}
+\label{ch:finite-sample}
+
+\begin{tcolorbox}[audit, title={Audit Thread: the $4m$ Bonferroni Multiplier}]
+Carpentry~4.3 asks you to reproduce the prose argument for why the Bonferroni
+multiplier is $4\times$ rather than $2\times$.  The derivation lives in a
+section absent from this markdown twin.  The verifiable budget is stated below;
+the full $4m$ resolution appears in Section~\ref{sec:e7-budget} of Part~5.
+\end{tcolorbox}
+
+\section{Per-Cell Hoeffding, Then a Union Bound}
+\label{sec:per-cell-hoeffding}
+
+The symbol $\estarPi$ used throughout the theory is the \textbf{empirical}
+partition-restricted minimum risk on the finite labelled set; its
+\textbf{population} analogue $\varepsilon^*_{\Pi,\mu}=\sum_C\mu(C)\min(\bar{P}_C,
+1-\bar{P}_C)$, built from the true cell means $\bar{P}_C=\E_\mu[f\mid C]$, is
+the object Proposition~7 governs.
+
+Within a single cell $C$ with $n_C$ samples, the empirical error $\widehat{e}_C$
+is a bounded average, so Hoeffding gives
+\[
+  \Pr\bigl[\abs{\widehat{e}_C-e_C}>t\bigr] \le 2\exp(-2n_C t^2).
+\]
+To control all $K_T$ cells simultaneously, apply the union bound:
+\[
+  \Pr\bigl[\max_C\abs{\widehat{e}_C-e_C}>t\bigr]
+  \le 2K_T\exp(-2n_C t^2).
+\]
+Inverting at confidence level $\alpha$:
+\[
+  t = \sqrt{\frac{\log(2K_T/\alpha)}{2n_C}} = O\!\bigl(1/\sqrt{n_C}\bigr).
+\]
+The $\sqrt{\log K_T}$ factor is the Bonferroni price of controlling all cells.
+
+\section{A Constant Partially Unverified Against This Twin}
+\label{sec:4x-conjecture}
+
+Carpentry~4.3 asks you to reproduce the union-bound budget $\tau=K_T\cdot h$
+and, crucially, the prose argument for why the Bonferroni multiplier is
+$\mathbf{4}\times$ rather than $3\times$ or $5\times$.  There is no relevant
+section in this markdown twin, so I cannot reproduce that exact accounting from
+the available source, and I will not invent it.  The verifiable budget is the
+one above, with a $2K_T$ factor coming from the two-sided Hoeffding tail times
+the $K_T$-fold union bound.  A $4\times$ multiplier is consistent with
+controlling \textbf{two endpoints} of the bracket, each with a \textbf{two-sided}
+tail ($2\times2=4$)---treat that as a conjecture to confirm against the missing
+section.  The E7 experiment of Part~5 resolves this; see
+Section~\ref{sec:e7-budget}.
+
+\section{The Failure Regimes, Reported Honestly}
+\label{sec:failure-regimes}
+
+Two regimes are worth naming.  The first is \textbf{small $n$}: when the
+smallest cell count $n_C$ is tiny, the half-width $t$ is large and the bracket
+is uninformative.  The second is \textbf{partition-cardinality collapse}: when a
+partition becomes nearly discrete (95.6\% singleton cells on \texttt{ogbn-arxiv}
+at depth three), almost every cell is pure with $e_C=0$, the entropy and error
+both pin near zero, and the bracket reports a correct but trivial guarantee.
+
+There is a sharp false lead: replacing Hoeffding by \textbf{Chebyshev} for the
+per-cell concentration delivers $O(n^{-1/4})$ rather than $O(n^{-1/2})$, which
+would predict the digits-binary failure at $n_{\mathrm{tr}}\approx2000$ rather
+than the observed $\approx1437$.  Tail-bound sharpness propagates linearly into
+experimental predictions, which is exactly why the choice of inequality is not
+cosmetic.
+
+\sectionrule
+
+% ============================================================
+\chapter{Aggregator Constants for Message-Passing Networks}
+\label{ch:aggregators}
+
+\section{Three Aggregators, Three Operator Norms}
+\label{sec:three-agg}
+
+Write a message-passing layer as
+$X^{(\ell+1)} = \sigma\!\bigl(M\,X^{(\ell)}\,W^{(\ell)}\bigr)$, where $M$
+encodes the aggregation.  The worst-case amplification of an input perturbation
+is governed by an operator norm of $M$:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Aggregator & Matrix $M$ & Sensitivity constant $r_T$ \\
+\midrule
+Sum  & $A$            & $\norm{A}_\infty = \Delta_{\max}$ \\
+Mean & $D^{-1}A$      & $\norm{D^{-1}A}_\infty = 1$ \\
+Sym.\ norm & $D^{-1/2}AD^{-1/2}$ & $\norm{D^{-1/2}AD^{-1/2}}_2\le1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The triple of constants is $r_T=(\Delta_{\max},1,1)$ for
+$T\in\{\mathrm{sum},\mathrm{mean},\mathrm{sym\text{-}norm}\}$.  The most common
+error in this section is naming the wrong norm: the first two live on the
+$\infty$-norm (max row sum), the third on the $2$-norm (spectral radius).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{p3_ch12_aggregator_sensitivity_v1.pdf}
+\caption{Sensitivity of the three aggregators visualised on an $8$-leaf star ($\Delta_{\max}=8$).  Sum aggregation amplifies the hub by $\Delta_{\max}$; mean and symmetric normalisation cap the amplification at $1$.}
+\label{fig:aggregators}
+\end{figure}
+
+\section{Honest Looseness, Not a Bug}
+\label{sec:honest-looseness}
+
+The point of separating these constants is that sum aggregation's
+$\Delta_{\max}$ factor can make the robust-constancy bound enormously loose on
+real graphs without ever being \emph{wrong}.  On Cora the maximum degree is
+$\Delta_{\max}=168$, and this single factor drives the bound up to seven orders
+of magnitude looser than the realised quantity.  A subtle version of the common
+mistake is to re-derive the sum-aggregator bound \emph{without} the
+$\Delta_{\max}$ factor by silently assuming bounded degree; on Cora this hides
+five of the seven orders of magnitude of looseness.
+
+The paper's spectral refinement (Lemma~6$''$) sharpens the worst case by
+replacing the crude $\Delta_{\max}$ with the adjacency Perron root
+$\lambda_{\max}(A)\in[\bar{d},\Delta_{\max}]$.
+
+\sectionrule
+
+% ============================================================
+\chapter*{Parts~4--9: From Proofs to Reproduction}
+\label{ch:parts4-9}
+\addcontentsline{toc}{chapter}{Parts~4--9: From Proofs to Reproduction}
+
+The remaining parts of the Companion Reader are less about new mathematics than
+about the discipline of reproducing and stress-testing the paper.  Treat what
+follows as a manual rather than a chapter.
+
+\section*{Part~4 — The Four Carpentry Proofs}
+
+Four board-level proofs must become reflexive, each rehearsed on three
+consecutive days with a peer poking at the weakest step.
+
+\begin{description}[style=nextline, leftmargin=2em]
+  \item[Carpentry~4.1] Hellman--Raviv from scratch in ten lines---the scalar
+        Lemma~\ref{lem:scalar-hr} applied per cell and summed.
+  \item[Carpentry~4.2] The Jaynes-dual upper envelope of
+        Section~\ref{sec:jaynes-dual}, naming the multiplier $\mu$ on the
+        entropy constraint, the multiplier $\lambda$ on normalisation, and the
+        saddle price $\mu^*=\tfrac12$.
+  \item[Carpentry~4.3] The union-bound budget of
+        Section~\ref{sec:per-cell-hoeffding}, including the $4\times$ Bonferroni
+        argument---which lives in a section absent from this twin, so
+        reconstruct it from \texttt{main.md} directly.
+  \item[Carpentry~4.4] Refinement monotonicity via the tower property and
+        concavity, the \emph{correct} statement of Chapter~\ref{ch:refinement}---
+        the two scalars decrease, and you should be able to say in the same
+        breath why the bracket interval does not nest.
+\end{description}
+
+\section*{Part~5 — Reading the Verifiers as a Specification}
+
+Open \texttt{verify.jl} and map each \texttt{@testset} to the theorem it checks;
+open the three Python verifiers and for each record the theorem, the witness
+family, and the tolerance or precision.  The mandatory exercise is to
+\emph{mutate, fail, revert}: flip one sign in a verifier, watch the test fail,
+and restore it.  The three verification styles catch different failure modes:
+\textbf{interval arithmetic} in Julia is rigorous against rounding,
+\textbf{symbolic} verification in SymPy is exact but limited to closed forms, and
+\textbf{floating-point witness sweeps} in NumPy are fast but only as good as
+their grid density.
+
+\section*{Part~6 — Experiments, One at a Time}
+
+For each experiment the ritual is identical: state the prediction the paper makes
+\emph{before} running, then run the script, open the JSON, open the figure, and
+write one sentence mapping figure to JSON.  The architecture-sweep scripts need a
+GPU; for a laptop reproduction run only \texttt{e3d\_arch\_audit.py}.
+
+\section*{Part~7 — The Adversarial Audit Ritual}
+
+For every theorem and experiment, answer four questions in writing: what it
+\emph{actually} says (beware informal slippage), what the tightest counterexample
+or kill condition is, what calibrated confidence it deserves
+(\texttt{HIGH}/\texttt{MEDIUM}/\texttt{LOW}/\texttt{UNVERIFIED}), and which
+adjacent claim it falsifies if pushed.  The single most important distinction is
+between an \textbf{honest looseness} and a \textbf{bug}: an honest looseness is
+flagged in the prose, survives every verifier, and has a named cause.
+
+\section*{Part~8 — The Definition of ``Done''}
+
+You may claim reproduction when, without notes, you can:
+\begin{enumerate}[nosep]
+  \item State Theorem~1 and sketch both halves of its proof in ten minutes.
+  \item Re-run \texttt{make}, \texttt{verify.jl}, the three Python verifiers, and
+        every experiment on a clean checkout with all artefacts matching the
+        committed JSON and figures.
+  \item Name one experiment whose looseness is large and explain why it is honest
+        rather than a bug.
+  \item Name two open problems from the future-work roadmaps and say which theorem
+        each would extend.
+  \item Explain in one sentence each the difference between this paper (Paper~A,
+        binarises the bracket through $\Hbin$) and its sibling framework paper
+        (Paper~B, abstracts to a $\phi$-bracket meta-theorem).
+\end{enumerate}
+
+\section*{Part~9 — The Bonus Drills, and Why They Are the Real Test}
+
+The bonus drills exist to keep you from tick-the-box reading.  The most
+instructive are the false leads: deriving Hellman--Raviv by data processing
+yields the strictly weaker $\varepsilon\le1-2^{-H(X\mid Y)}$; ``improving'' the
+upper envelope with collision entropy violates the Hellman--Raviv witness;
+replacing Hoeffding with Chebyshev costs you the rate and mispredicts the
+digits-binary failure point; and ``improving'' the non-improvement theorem by
+assuming a uniform prior confuses the prior-free game with the prior-aware one.
+
+The anti-patterns checklist:
+\begin{itemize}[nosep]
+  \item Do not trust the verifier in place of the proof.
+  \item Do not announce a sharpening before testing it on both witness families.
+  \item Do not conflate interval inclusion with endpoint monotonicity.
+  \item Do not widen a tolerance to upgrade an inconclusive verdict.
+  \item Do not run an experiment without first stating its prediction.
+\end{itemize}
+
+\sectionrule
+
+% ============================================================
+\section*{Part~3 Exit Tests}
+\label{sec:exit-tests-3}
+
+\begin{exercise}[Vocabulary]
+For a partition with masses $q=(0.5,0.3,0.2)$ and positive fractions
+$P_C=(0.1,0.5,0.9)$, compute the prior Bayes risk (the one-cell collapse), the
+conditional risk $\estarPi$, and the error vector $\{e_C\}$, and say which of the
+three is a single number versus a list.  \textit{Answer:} global positive rate
+$0.38$, prior risk $0.38$; $e_C=(0.1,0.5,0.1)$; $\estarPi=0.22$.
+\end{exercise}
+
+\begin{exercise}[Jaynes dual]
+Reproduce the dual derivation of Section~\ref{sec:jaynes-dual}: write
+$\varphi_\mu(e)=e-\mu\Hbin(e)$, argue it is convex, locate its maximum on
+$[0,\tfrac12]$, find the saddle price $\mu^*$, and show the optimal value is
+$H/2$.  Then identify the interior critical error at $\mu^*$ and confirm it
+equals $1/5$.
+\end{exercise}
+
+\begin{exercise}[Monotonicity, the honest version]
+Prove that refinement weakly lowers both $H(f\mid\Pi)$ and $\estarPi$.  Then
+take the twenty-point counterexample of Section~\ref{sec:counterexample} and
+verify by hand that refining $\{V\}$ into the two ten-point cells lowers the
+entropy from $0.881$ to $0.846$ while widening the bracket from width $0.1405$
+to $0.1512$, with the Bayes error fixed at $0.300$.  State in one sentence which
+object is monotone and which is not.
+\end{exercise}
+
+\begin{exercise}[Finite sample]
+A partition has $K_T=8$ cells, each with $n_C=250$ samples.  Using the two-sided
+per-cell Hoeffding bound and the union bound over cells, find the half-width $t$
+guaranteeing 95\% simultaneous coverage of all eight per-cell errors, and state
+the rate in $n_C$.
+\end{exercise}
+
+\begin{exercise}[Aggregators]
+State the three aggregator constants and the operator norm each lives on, and
+explain in one sentence why the Cora $\Delta_{\max}=168$ looseness for sum
+aggregation is honest rather than a bug.
+\end{exercise}
+
+\sectionrule
+
+% ============================================================
+\section*{Summary Table — Part~3 Results and Their Roles}
+
+\begin{longtable}{@{}p{3.6cm}p{6.2cm}p{4.6cm}@{}}
+\toprule
+\textbf{Result} & \textbf{Statement} & \textbf{Role} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Cell statistics &
+  $q_C,\, P_C,\, e_C=\min(P_C,1-P_C)$ &
+  The granular objects the bracket acts on \\[4pt]
+Three scalars &
+  $\varepsilon_X$ (prior), $\estarPi$ (conditional), $\{e_C\}$ (vector) &
+  Distinct levels of summary \\[4pt]
+Theorem~1 (primal) &
+  $\HbinInv(H)\le\estarPi\le\tfrac{H}{2}$ &
+  The two-sided bracket \\[4pt]
+Theorem~1 (Jaynes dual) &
+  Max error at fixed $H$ is $H/2$; shadow price $\mu^*=\tfrac12$ &
+  Upper bound as a constrained program \\[4pt]
+Non-improvement (Prop.~5) &
+  $\tfrac12$ and $\HbinInv$ are both unimprovable prior-free &
+  Sharpness, proved by witnesses \\[4pt]
+Refinement (Prop.~4, correct) &
+  $H$ and $\estarPi$ each decrease weakly under $\Pi'\preceq\Pi$ &
+  Model-class growth helps the scalars \\[4pt]
+Non-monotonicity (audit) &
+  Bracket interval and width are \emph{not} monotone; $w$ is single-peaked at
+  $H^*\approx0.722$ &
+  The edge the source misstates \\[4pt]
+Finite sample (Prop.~7) &
+  $t=\sqrt{\log(2K_T/\alpha)/(2n_C)}=O(1/\sqrt{n})$ &
+  Empirical-to-population concentration \\[4pt]
+Aggregator triple (L11) &
+  $r_T=(\Delta_{\max},1,1)$ on norms $(\infty,\infty,2)$ &
+  Robust-constancy constants for MPNNs \\
+\end{longtable}
